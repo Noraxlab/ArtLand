@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ArtLand - সম্পূর্ণ সেটআপ ও পাবলিশিং গাইড</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Noto Sans Bengali', 'Inter', sans-serif;
+  background: #0F1117;
+  color: #E2E8F0;
+  line-height: 1.8;
+  font-size: 15px;
+}
+
+@media print {
+  body { background: white; color: #1a1a1a; font-size: 11px; line-height: 1.6; }
+  .page-break { page-break-before: always; }
+  .no-print { display: none; }
+  .cover { min-height: 100vh; }
+  pre, code { background: #f5f5f5 !important; color: #333 !important; border: 1px solid #ddd !important; }
+  .section { border-color: #ddd !important; }
+  h1,h2,h3 { color: #111 !important; }
+  .file-card { background: #f9f9f9 !important; border-color: #ddd !important; }
+  .tag { background: #e0e0e0 !important; color: #333 !important; }
+  .warning-box { background: #fff3cd !important; border-color: #ffc107 !important; color: #856404 !important; }
+  .success-box { background: #d4edda !important; border-color: #28a745 !important; color: #155724 !important; }
+  .info-box { background: #d1ecf1 !important; border-color: #17a2b8 !important; color: #0c5460 !important; }
+}
+
+.container { max-width: 900px; margin: 0 auto; padding: 20px; }
+
+.cover {
+  min-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 60px 20px;
+  background: linear-gradient(135deg, #0F1729, #1A2744, #0D1B2A);
+  border-radius: 20px;
+  margin-bottom: 40px;
+}
+
+.cover-logo {
+  width: 100px; height: 100px;
+  background: linear-gradient(135deg, #0891B2, #22D3EE);
+  border-radius: 28px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 50px; font-weight: 700; color: white;
+  margin-bottom: 24px;
+  box-shadow: 0 8px 30px rgba(34,211,238,0.3);
+}
+
+.cover h1 { font-size: 42px; color: #fff; letter-spacing: 2px; margin-bottom: 8px; }
+.cover .subtitle { font-size: 16px; color: rgba(255,255,255,0.6); margin-bottom: 40px; }
+.cover .doc-title { font-size: 24px; color: #22D3EE; font-weight: 600; margin-bottom: 12px; }
+.cover .doc-desc { font-size: 14px; color: rgba(255,255,255,0.5); max-width: 500px; }
+
+.toc { background: #1A1D27; border-radius: 16px; padding: 30px; margin-bottom: 40px; border: 1px solid #2A2D37; }
+.toc h2 { font-size: 22px; color: #22D3EE; margin-bottom: 20px; }
+.toc-item { padding: 8px 0; border-bottom: 1px solid #2A2D37; }
+.toc-item:last-child { border-bottom: none; }
+.toc-item a { color: #94A3B8; text-decoration: none; font-size: 14px; }
+.toc-item a:hover { color: #22D3EE; }
+.toc-num { color: #22D3EE; font-weight: 600; margin-right: 12px; font-family: 'JetBrains Mono', monospace; }
+
+.section {
+  background: #1A1D27;
+  border-radius: 16px;
+  padding: 32px;
+  margin-bottom: 30px;
+  border: 1px solid #2A2D37;
+}
+
+h1 { font-size: 28px; color: #22D3EE; margin-bottom: 16px; }
+h2 { font-size: 22px; color: #22D3EE; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid #2A2D37; }
+h3 { font-size: 17px; color: #F1F5F9; margin-bottom: 12px; margin-top: 20px; }
+h4 { font-size: 15px; color: #94A3B8; margin-bottom: 10px; margin-top: 16px; }
+
+p { margin-bottom: 12px; color: #CBD5E1; }
+
+pre {
+  background: #0F1117;
+  border: 1px solid #2A2D37;
+  border-radius: 12px;
+  padding: 16px;
+  overflow-x: auto;
+  margin: 12px 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #E2E8F0;
+}
+
+code {
+  font-family: 'JetBrains Mono', monospace;
+  background: rgba(34,211,238,0.1);
+  color: #22D3EE;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+pre code { background: none; padding: 0; color: #E2E8F0; }
+
+.file-card {
+  background: #0F1117;
+  border: 1px solid #2A2D37;
+  border-radius: 12px;
+  padding: 20px;
+  margin: 16px 0;
+}
+
+.file-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #2A2D37;
+}
+
+.file-icon { font-size: 20px; }
+.file-name { font-family: 'JetBrains Mono', monospace; color: #22D3EE; font-weight: 600; font-size: 14px; }
+.file-size { color: #64748B; font-size: 12px; margin-left: auto; }
+
+.tag {
+  display: inline-block;
+  background: rgba(34,211,238,0.15);
+  color: #22D3EE;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  margin: 2px 4px 2px 0;
+}
+
+.tag-green { background: rgba(16,185,129,0.15); color: #34D399; }
+.tag-yellow { background: rgba(245,158,11,0.15); color: #FBBF24; }
+.tag-pink { background: rgba(236,72,153,0.15); color: #F472B6; }
+.tag-red { background: rgba(239,68,68,0.15); color: #F87171; }
+
+.edit-list { list-style: none; padding: 0; }
+.edit-list li {
+  padding: 10px 0;
+  border-bottom: 1px solid #1E2130;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.edit-list li:last-child { border-bottom: none; }
+.edit-num {
+  min-width: 28px; height: 28px;
+  background: linear-gradient(135deg, #0891B2, #22D3EE);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-weight: 700; font-size: 12px;
+  flex-shrink: 0;
+}
+
+.warning-box {
+  background: rgba(245,158,11,0.1);
+  border: 1px solid rgba(245,158,11,0.3);
+  border-radius: 12px;
+  padding: 16px;
+  margin: 12px 0;
+  color: #FBBF24;
+}
+
+.success-box {
+  background: rgba(16,185,129,0.1);
+  border: 1px solid rgba(16,185,129,0.3);
+  border-radius: 12px;
+  padding: 16px;
+  margin: 12px 0;
+  color: #34D399;
+}
+
+.info-box {
+  background: rgba(34,211,238,0.1);
+  border: 1px solid rgba(34,211,238,0.3);
+  border-radius: 12px;
+  padding: 16px;
+  margin: 12px 0;
+  color: #67E8F9;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 13px;
+}
+th, td {
+  padding: 10px 12px;
+  text-align: left;
+  border: 1px solid #2A2D37;
+}
+th { background: #0F1117; color: #22D3EE; font-weight: 600; }
+td { color: #CBD5E1; }
+
+.btn-print {
+  position: fixed; bottom: 20px; right: 20px;
+  background: linear-gradient(135deg, #0891B2, #22D3EE);
+  color: white; border: none; padding: 12px 24px;
+  border-radius: 12px; font-size: 14px; font-weight: 600;
+  cursor: pointer; z-index: 1000;
+  box-shadow: 0 4px 20px rgba(34,211,238,0.3);
+}
+.btn-print:hover { transform: scale(1.05); }
+
+.divider { height: 1px; background: #2A2D37; margin: 24px 0; }
+
+ul.bullet-list { list-style: disc; padding-left: 24px; margin: 8px 0 16px 0; }
+ul.bullet-list li { color: #CBD5E1; padding: 4px 0; }
+
+ol.numbered { padding-left: 24px; margin: 8px 0 16px 0; }
+ol.numbered li { color: #CBD5E1; padding: 4px 0; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<!-- কভার পেজ -->
+<div class="cover">
+  <div class="cover-logo">A</div>
+  <h1>ArtLand</h1>
+  <p class="subtitle">Create Beautiful Art & Status</p>
+  <div class="divider" style="width:100px;background:#22D3EE;height:2px;margin:20px auto"></div>
+  <p class="doc-title">সম্পূর্ণ সেটআপ ও পাবলিশিং গাইড</p>
+  <p class="doc-desc">AdMob অ্যাডস সেটআপ, প্রিমিয়াম সাবস্ক্রিপশন, Google Play Console এবং অ্যাপ বিল্ড ও পাবলিশ — ধাপে ধাপে বাংলায়</p>
+</div>
+
+<button class="btn-print no-print" onclick="window.print()">📄 PDF হিসেবে সেভ করুন</button>
+
+<!-- সূচিপত্র -->
+<div class="toc" id="toc">
+  <h2>📑 সূচিপত্র</h2>
+  <div class="toc-item"><a href="#sec1"><span class="toc-num">01</span>AdMob রিয়াল অ্যাডস সেটআপ গাইড</a></div>
+  <div class="toc-item"><a href="#sec1-1"><span class="toc-num">1.1</span>AdMob অ্যাকাউন্ট ও অ্যাপ তৈরি</a></div>
+  <div class="toc-item"><a href="#sec1-2"><span class="toc-num">1.2</span>অ্যাড ইউনিট তৈরি করা (প্রতিটি প্লেসমেন্ট)</a></div>
+  <div class="toc-item"><a href="#sec1-3"><span class="toc-num">1.3</span>কোডে রিয়াল অ্যাড আইডি বসানো (lib/adsstore.ts)</a></div>
+  <div class="toc-item"><a href="#sec1-4"><span class="toc-num">1.4</span>app.json এ AdMob কনফিগারেশন</a></div>
+  <div class="toc-item"><a href="#sec1-5"><span class="toc-num">1.5</span>টেস্ট আইডি ও __DEV__ মোড</a></div>
+  <div class="toc-item"><a href="#sec1-6"><span class="toc-num">1.6</span>অ্যাড প্লেসমেন্ট ও কখন কোন অ্যাড দেখায়</a></div>
+
+  <div class="toc-item" style="margin-top:12px"><a href="#sec2"><span class="toc-num">02</span>প্রিমিয়াম ফিচার ও সাবস্ক্রিপশন সেটআপ</a></div>
+  <div class="toc-item"><a href="#sec2-1"><span class="toc-num">2.1</span>কোন টুলস/টেম্পলেট প্রিমিয়াম হবে</a></div>
+  <div class="toc-item"><a href="#sec2-2"><span class="toc-num">2.2</span>প্রিমিয়াম ট্যাগ সেট করা (tools-registry.ts)</a></div>
+  <div class="toc-item"><a href="#sec2-3"><span class="toc-num">2.3</span>RevenueCat সাবস্ক্রিপশন সেটআপ</a></div>
+  <div class="toc-item"><a href="#sec2-4"><span class="toc-num">2.4</span>RevenueCat প্রজেক্ট তৈরি ও কনফিগারেশন</a></div>
+  <div class="toc-item"><a href="#sec2-5"><span class="toc-num">2.5</span>useSubscription() হুক দিয়ে ফিচার গেটিং</a></div>
+  <div class="toc-item"><a href="#sec2-6"><span class="toc-num">2.6</span>সাবস্ক্রিপশন প্ল্যান ও প্রাইসিং</a></div>
+
+  <div class="toc-item" style="margin-top:12px"><a href="#sec3"><span class="toc-num">03</span>Google Play Console সেটআপ</a></div>
+  <div class="toc-item"><a href="#sec3-1"><span class="toc-num">3.1</span>সাবস্ক্রিপশন প্রোডাক্ট তৈরি</a></div>
+  <div class="toc-item"><a href="#sec3-2"><span class="toc-num">3.2</span>RevenueCat এর সাথে লিংক করা</a></div>
+  <div class="toc-item"><a href="#sec3-3"><span class="toc-num">3.3</span>টেস্ট অ্যাকাউন্ট দিয়ে টেস্টিং</a></div>
+
+  <div class="toc-item" style="margin-top:12px"><a href="#sec4"><span class="toc-num">04</span>অ্যাপ বিল্ড ও পাবলিশ</a></div>
+  <div class="toc-item"><a href="#sec4-1"><span class="toc-num">4.1</span>EAS Build কমান্ড</a></div>
+  <div class="toc-item"><a href="#sec4-2"><span class="toc-num">4.2</span>app.json কনফিগারেশন</a></div>
+  <div class="toc-item"><a href="#sec4-3"><span class="toc-num">4.3</span>Google Play Store সাবমিশন</a></div>
+</div>
+
+
+<!-- ===== সেকশন ১: AdMob রিয়াল অ্যাডস সেটআপ ===== -->
+<div class="section" id="sec1">
+<h2>01. AdMob রিয়াল অ্যাডস সেটআপ গাইড</h2>
+
+<p>ArtLand অ্যাপে Google AdMob দিয়ে রিয়াল অ্যাডভার্টাইজমেন্ট সেটআপ করার সম্পূর্ণ গাইড। এই গাইড অনুসরণ করলে আপনি অ্যাপ থেকে রিয়াল অ্যাড রেভিনিউ আয় করতে পারবেন।</p>
+
+<div class="info-box">
+ℹ️ <strong>গুরুত্বপূর্ণ:</strong> অ্যাডস সেটআপের আগে আপনার একটি Google AdMob অ্যাকাউন্ট এবং একটি Google Play Developer অ্যাকাউন্ট থাকা প্রয়োজন।
+</div>
+</div>
+
+
+<!-- ১.১ AdMob অ্যাকাউন্ট ও অ্যাপ তৈরি -->
+<div class="section" id="sec1-1">
+<h2>1.1 AdMob অ্যাকাউন্ট ও অ্যাপ তৈরি</h2>
+
+<h3>ধাপ ১: AdMob অ্যাকাউন্ট তৈরি</h3>
+<ul class="edit-list">
+<li><span class="edit-num">1</span><div><a href="https://admob.google.com" style="color:#22D3EE">https://admob.google.com</a> এ যান এবং আপনার Google অ্যাকাউন্ট দিয়ে সাইন ইন করুন</div></li>
+<li><span class="edit-num">2</span><div>প্রথমবার হলে অ্যাকাউন্ট সেটআপ উইজার্ড অনুসরণ করুন — দেশ, টাইমজোন ও পেমেন্ট ইনফো দিন</div></li>
+<li><span class="edit-num">3</span><div>AdMob ড্যাশবোর্ডে আসলে অ্যাকাউন্ট তৈরি সম্পূর্ণ</div></li>
+</ul>
+
+<h3>ধাপ ২: AdMob এ নতুন অ্যাপ যোগ করা</h3>
+<ul class="edit-list">
+<li><span class="edit-num">1</span><div>AdMob ড্যাশবোর্ডে <strong>Apps → Add app</strong> ক্লিক করুন</div></li>
+<li><span class="edit-num">2</span><div>প্ল্যাটফর্ম নির্বাচন করুন: <strong>Android</strong></div></li>
+<li><span class="edit-num">3</span><div>যদি অ্যাপ Google Play তে পাবলিশ হয়ে থাকে তাহলে "Yes" সিলেক্ট করে সার্চ করুন, না হলে "No" সিলেক্ট করুন</div></li>
+<li><span class="edit-num">4</span><div>অ্যাপের নাম দিন: <strong>ArtLand</strong></div></li>
+<li><span class="edit-num">5</span><div><strong>Add</strong> বাটনে ক্লিক করুন</div></li>
+</ul>
+
+<div class="success-box">
+✅ অ্যাপ যোগ হওয়ার পর আপনি একটি <strong>App ID</strong> পাবেন। এটি দেখতে এরকম হবে:<br>
+<code>ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY</code><br>
+এই আইডিটি সংরক্ষণ করুন — এটি পরে কোডে বসাতে হবে।
+</div>
+
+<p>iOS এর জন্যও একইভাবে একটি আলাদা অ্যাপ তৈরি করুন (প্ল্যাটফর্ম: iOS)।</p>
+</div>
+
+
+<!-- ১.২ অ্যাড ইউনিট তৈরি -->
+<div class="section page-break" id="sec1-2">
+<h2>1.2 অ্যাড ইউনিট তৈরি করা (প্রতিটি প্লেসমেন্ট)</h2>
+
+<p>ArtLand অ্যাপে মোট <strong>১০টি</strong> অ্যাড প্লেসমেন্ট আছে। প্রতিটির জন্য আলাদা অ্যাড ইউনিট তৈরি করতে হবে। AdMob ড্যাশবোর্ডে আপনার অ্যাপে গিয়ে <strong>Ad units → Add ad unit</strong> ক্লিক করুন।</p>
+
+<table>
+<tr><th>প্লেসমেন্ট নাম</th><th>অ্যাড টাইপ</th><th>AdMob এ যে নাম দিবেন</th><th>বর্ণনা</th></tr>
+<tr><td><code>app_open</code></td><td>App Open</td><td>ArtLand - App Open</td><td>অ্যাপ ওপেন হলে দেখায়</td></tr>
+<tr><td><code>banner_home</code></td><td>Banner</td><td>ArtLand - Banner Home</td><td>হোম স্ক্রিনে ব্যানার</td></tr>
+<tr><td><code>banner_create</code></td><td>Banner</td><td>ArtLand - Banner Create</td><td>ক্রিয়েট স্ক্রিনে ব্যানার</td></tr>
+<tr><td><code>banner_editor</code></td><td>Banner</td><td>ArtLand - Banner Editor</td><td>এডিটর স্ক্রিনে ব্যানার</td></tr>
+<tr><td><code>interstitial_save</code></td><td>Interstitial</td><td>ArtLand - Interstitial Save</td><td>পোস্টার সেভের পর দেখায়</td></tr>
+<tr><td><code>interstitial_share</code></td><td>Interstitial</td><td>ArtLand - Interstitial Share</td><td>পোস্টার শেয়ারের পর দেখায়</td></tr>
+<tr><td><code>rewarded_premium_font</code></td><td>Rewarded</td><td>ArtLand - Rewarded Font</td><td>প্রিমিয়াম ফন্ট আনলক</td></tr>
+<tr><td><code>rewarded_premium_template</code></td><td>Rewarded</td><td>ArtLand - Rewarded Template</td><td>প্রিমিয়াম টেম্পলেট আনলক</td></tr>
+<tr><td><code>native_category</code></td><td>Native Advanced</td><td>ArtLand - Native Category</td><td>ক্যাটাগরি লিস্টে নেটিভ অ্যাড</td></tr>
+<tr><td><code>native_feed</code></td><td>Native Advanced</td><td>ArtLand - Native Feed</td><td>কোট ফিডে নেটিভ অ্যাড</td></tr>
+</table>
+
+<h3>অ্যাড ইউনিট তৈরির ধাপ (প্রতিটির জন্য):</h3>
+<ul class="edit-list">
+<li><span class="edit-num">1</span><div>AdMob → আপনার অ্যাপ → <strong>Ad units</strong> → <strong>Add ad unit</strong></div></li>
+<li><span class="edit-num">2</span><div>উপরের টেবিল অনুযায়ী সঠিক <strong>অ্যাড টাইপ</strong> সিলেক্ট করুন (Banner / Interstitial / Rewarded / Native Advanced / App Open)</div></li>
+<li><span class="edit-num">3</span><div>অ্যাড ইউনিটের <strong>নাম</strong> দিন (উপরের টেবিলের "AdMob এ যে নাম দিবেন" কলাম দেখুন)</div></li>
+<li><span class="edit-num">4</span><div><strong>Create ad unit</strong> ক্লিক করুন</div></li>
+<li><span class="edit-num">5</span><div>তৈরি হওয়ার পর <strong>Ad unit ID</strong> কপি করুন (দেখতে এরকম: <code>ca-app-pub-XXXXX/YYYYY</code>)</div></li>
+</ul>
+
+<div class="warning-box">
+⚠️ <strong>সাবধান:</strong> প্রতিটি অ্যাড ইউনিটের আইডি আলাদা হবে। সব ১০টি আইডি সাবধানে নোট করে রাখুন।
+</div>
+</div>
+
+
+<!-- ১.৩ কোডে রিয়াল অ্যাড আইডি বসানো -->
+<div class="section page-break" id="sec1-3">
+<h2>1.3 কোডে রিয়াল অ্যাড আইডি বসানো</h2>
+
+<div class="file-card">
+  <div class="file-card-header">
+    <span class="file-icon">📄</span>
+    <span class="file-name">lib/adsstore.ts</span>
+    <span class="file-size">মূল অ্যাড কনফিগারেশন ফাইল</span>
+  </div>
+  <span class="tag tag-red">অত্যন্ত গুরুত্বপূর্ণ</span>
+  <span class="tag">অ্যাড আইডি এখানে বসান</span>
+</div>
+
+<h3>ধাপ ১: AD_APP_ID সেট করুন</h3>
+<p><code>lib/adsstore.ts</code> ফাইলে <code>AD_APP_ID</code> খুঁজুন এবং আপনার AdMob App ID বসান:</p>
+
+<pre><code>// আগে (খালি):
+export const AD_APP_ID = '';
+
+// পরে (আপনার রিয়াল App ID বসান):
+export const AD_APP_ID = 'ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY';</code></pre>
+
+<h3>ধাপ ২: প্রতিটি অ্যাড ইউনিটের id ফিল্ডে রিয়াল আইডি বসান</h3>
+<p>একই ফাইলে <code>adUnits</code> অবজেক্টে প্রতিটি প্লেসমেন্টের <code>id</code> ফিল্ডে আপনার রিয়াল অ্যাড ইউনিট আইডি বসান:</p>
+
+<pre><code>export const adUnits: Record&lt;AdPlacement, AdUnit&gt; = {
+  app_open: {
+    id: 'ca-app-pub-XXXXX/1111111111',   // ← আপনার App Open আইডি
+    placement: 'app_open',
+    type: 'app_open',
+    enabled: true,
+    testId: 'ca-app-pub-3940256099942544/9257395921',
+  },
+  banner_home: {
+    id: 'ca-app-pub-XXXXX/2222222222',   // ← আপনার Banner Home আইডি
+    placement: 'banner_home',
+    type: 'banner',
+    enabled: true,
+    testId: 'ca-app-pub-3940256099942544/6300978111',
+  },
+  banner_create: {
+    id: 'ca-app-pub-XXXXX/3333333333',   // ← আপনার Banner Create আইডি
+    placement: 'banner_create',
+    type: 'banner',
+    enabled: true,
+    testId: 'ca-app-pub-3940256099942544/6300978111',
+  },
+  banner_editor: {
+    id: 'ca-app-pub-XXXXX/4444444444',   // ← আপনার Banner Editor আইডি
+    placement: 'banner_editor',
+    type: 'banner',
+    enabled: true,
+    testId: 'ca-app-pub-3940256099942544/6300978111',
+  },
+  interstitial_save: {
+    id: 'ca-app-pub-XXXXX/5555555555',   // ← আপনার Interstitial Save আইডি
+    placement: 'interstitial_save',
+    type: 'interstitial',
+    enabled: true,
+    testId: 'ca-app-pub-3940256099942544/1033173712',
+  },
+  interstitial_share: {
+    id: 'ca-app-pub-XXXXX/6666666666',   // ← আপনার Interstitial Share আইডি
+    placement: 'interstitial_share',
+    type: 'interstitial',
+    enabled: true,
+    testId: 'ca-app-pub-3940256099942544/1033173712',
+  },
+  rewarded_premium_font: {
+    id: 'ca-app-pub-XXXXX/7777777777',   // ← আপনার Rewarded Font আইডি
+    placement: 'rewarded_premium_font',
+    type: 'rewarded',
+    enabled: true,
+    testId: 'ca-app-pub-3940256099942544/5224354917',
+  },
+  rewarded_premium_template: {
+    id: 'ca-app-pub-XXXXX/8888888888',   // ← আপনার Rewarded Template আইডি
+    placement: 'rewarded_premium_template',
+    type: 'rewarded',
+    enabled: true,
+    testId: 'ca-app-pub-3940256099942544/5224354917',
+  },
+  native_category: {
+    id: 'ca-app-pub-XXXXX/9999999999',   // ← আপনার Native Category আইডি
+    placement: 'native_category',
+    type: 'native',
+    enabled: true,
+    testId: 'ca-app-pub-3940256099942544/2247696110',
+  },
+  native_feed: {
+    id: 'ca-app-pub-XXXXX/0000000000',   // ← আপনার Native Feed আইডি
+    placement: 'native_feed',
+    type: 'native',
+    enabled: true,
+    testId: 'ca-app-pub-3940256099942544/2247696110',
+  },
+};</code></pre>
+
+<div class="info-box">
+ℹ️ <strong>মনে রাখবেন:</strong> শুধুমাত্র <code>id</code> ফিল্ডে আপনার রিয়াল আইডি বসাতে হবে। <code>testId</code> ফিল্ড পরিবর্তন করবেন না — এগুলো Google এর অফিসিয়াল টেস্ট আইডি এবং ডেভেলপমেন্ট মোডে স্বয়ংক্রিয়ভাবে ব্যবহৃত হয়।
+</div>
+</div>
+
+
+<!-- ১.৪ app.json এ AdMob কনফিগারেশন -->
+<div class="section" id="sec1-4">
+<h2>1.4 app.json এ AdMob কনফিগারেশন</h2>
+
+<p>AdMob সঠিকভাবে কাজ করার জন্য <code>app.json</code> ফাইলে <code>react-native-google-mobile-ads</code> প্লাগইন কনফিগার করতে হবে।</p>
+
+<div class="file-card">
+  <div class="file-card-header">
+    <span class="file-icon">📄</span>
+    <span class="file-name">app.json</span>
+    <span class="file-size">Expo কনফিগারেশন</span>
+  </div>
+  <span class="tag tag-yellow">কনফিগারেশন প্রয়োজন</span>
+</div>
+
+<p><code>app.json</code> এর <code>plugins</code> অ্যারেতে <code>react-native-google-mobile-ads</code> যোগ করুন:</p>
+
+<pre><code>{
+  "expo": {
+    "name": "ArtLand",
+    "slug": "artland",
+    "version": "1.0.0",
+    "android": {
+      "package": "com.artland.app"
+    },
+    "ios": {
+      "bundleIdentifier": "com.artland.app"
+    },
+    "plugins": [
+      // ... আগের প্লাগইনগুলো ...
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY",
+          "iosAppId": "ca-app-pub-XXXXXXXXXXXXXXXX~ZZZZZZZZZZ"
+        }
+      ]
+    ]
+  }
+}</code></pre>
+
+<div class="warning-box">
+⚠️ <strong>সাবধান:</strong> <code>androidAppId</code> এবং <code>iosAppId</code> তে আপনার AdMob থেকে পাওয়া <strong>App ID</strong> বসান (Ad Unit ID নয়!)। ভুল আইডি দিলে অ্যাপ ক্র্যাশ করবে।
+</div>
+</div>
+
+
+<!-- ১.৫ টেস্ট আইডি -->
+<div class="section" id="sec1-5">
+<h2>1.5 টেস্ট আইডি ও __DEV__ মোড</h2>
+
+<p>ArtLand অ্যাপে টেস্ট অ্যাড আইডি ইতিমধ্যেই সেট করা আছে। ডেভেলপমেন্ট মোডে (<code>__DEV__ === true</code>) স্বয়ংক্রিয়ভাবে Google এর অফিসিয়াল টেস্ট আইডি ব্যবহার করা হয়।</p>
+
+<h3>কিভাবে কাজ করে:</h3>
+<pre><code>// lib/adsstore.ts এর getAdUnitId() ফাংশন:
+export function getAdUnitId(placement: AdPlacement): string {
+  const unit = adUnits[placement];
+  if (!unit || !unit.enabled) return '';
+
+  // ডেভেলপমেন্ট মোডে টেস্ট আইডি ব্যবহার করে
+  if (__DEV__) {
+    return unit.testId;  // ← Google এর অফিসিয়াল টেস্ট আইডি
+  }
+
+  // প্রোডাকশনে রিয়াল আইডি ব্যবহার করে
+  return unit.id || unit.testId;
+}</code></pre>
+
+<div class="success-box">
+✅ <strong>সুবিধা:</strong>
+<ul class="bullet-list" style="margin-top:8px">
+<li>ডেভেলপমেন্ট/টেস্টিং এ সবসময় টেস্ট অ্যাড দেখাবে — Google পলিসি ভায়োলেশনের ঝুঁকি নেই</li>
+<li>প্রোডাকশন বিল্ডে স্বয়ংক্রিয়ভাবে রিয়াল অ্যাড দেখাবে</li>
+<li>যদি রিয়াল আইডি সেট না থাকে, তখনও টেস্ট আইডি ফলব্যাক হিসেবে কাজ করবে</li>
+</ul>
+</div>
+
+<h3>প্রি-সেট টেস্ট আইডিসমূহ:</h3>
+<table>
+<tr><th>অ্যাড টাইপ</th><th>টেস্ট আইডি (Google অফিসিয়াল)</th></tr>
+<tr><td>App Open</td><td><code>ca-app-pub-3940256099942544/9257395921</code></td></tr>
+<tr><td>Banner</td><td><code>ca-app-pub-3940256099942544/6300978111</code></td></tr>
+<tr><td>Interstitial</td><td><code>ca-app-pub-3940256099942544/1033173712</code></td></tr>
+<tr><td>Rewarded</td><td><code>ca-app-pub-3940256099942544/5224354917</code></td></tr>
+<tr><td>Native</td><td><code>ca-app-pub-3940256099942544/2247696110</code></td></tr>
+</table>
+</div>
+
+
+<!-- ১.৬ অ্যাড প্লেসমেন্ট -->
+<div class="section page-break" id="sec1-6">
+<h2>1.6 অ্যাড প্লেসমেন্ট ও কখন কোন অ্যাড দেখায়</h2>
+
+<p>প্রতিটি অ্যাড প্লেসমেন্ট কোথায় এবং কখন দেখায় তার বিস্তারিত:</p>
+
+<table>
+<tr><th>প্লেসমেন্ট</th><th>টাইপ</th><th>কোথায় দেখায়</th><th>কখন/কতবার দেখায়</th></tr>
+<tr><td><code>app_open</code></td><td>App Open</td><td>অ্যাপ ওপেন করলে</td><td>অ্যাপ ওপেন/ফোরগ্রাউন্ডে আসলে</td></tr>
+<tr><td><code>banner_home</code></td><td>Banner</td><td>হোম স্ক্রিনের নিচে</td><td>সবসময় দৃশ্যমান</td></tr>
+<tr><td><code>banner_create</code></td><td>Banner</td><td>ক্রিয়েট স্ক্রিনের নিচে</td><td>সবসময় দৃশ্যমান</td></tr>
+<tr><td><code>banner_editor</code></td><td>Banner</td><td>এডিটর স্ক্রিনের নিচে</td><td>সবসময় দৃশ্যমান</td></tr>
+<tr><td><code>interstitial_save</code></td><td>Interstitial</td><td>ফুলস্ক্রিন</td><td>প্রতি ৩য় সেভের পর</td></tr>
+<tr><td><code>interstitial_share</code></td><td>Interstitial</td><td>ফুলস্ক্রিন</td><td>প্রতি ৩য় শেয়ারের পর</td></tr>
+<tr><td><code>rewarded_premium_font</code></td><td>Rewarded</td><td>ফুলস্ক্রিন (ইউজার রিকোয়েস্ট)</td><td>ইউজার ক্লিক করলে, ফন্ট আনলক করতে</td></tr>
+<tr><td><code>rewarded_premium_template</code></td><td>Rewarded</td><td>ফুলস্ক্রিন (ইউজার রিকোয়েস্ট)</td><td>ইউজার ক্লিক করলে, টেম্পলেট আনলক করতে</td></tr>
+<tr><td><code>native_category</code></td><td>Native</td><td>ক্যাটাগরি লিস্টের মধ্যে</td><td>লিস্টে মিশে থাকে</td></tr>
+<tr><td><code>native_feed</code></td><td>Native</td><td>কোট ফিডের মধ্যে</td><td>ফিডে মিশে থাকে</td></tr>
+</table>
+
+<h3>অ্যাড ফ্রিকোয়েন্সি ও কুলডাউন:</h3>
+<pre><code>// lib/adsstore.ts এর getAdConfig():
+export function getAdConfig() {
+  return {
+    showFrequency: {
+      interstitial: 3,    // প্রতি ৩য় অ্যাকশনে ইন্টারস্টিশিয়াল দেখাবে
+      rewarded: 1,        // প্রতিবার রিকোয়েস্টে রিওয়ার্ডেড দেখাবে
+    },
+    cooldownMs: {
+      interstitial: 60000, // ইন্টারস্টিশিয়ালের মধ্যে ৬০ সেকেন্ড গ্যাপ
+      banner: 30000,       // ব্যানার রিফ্রেশ ৩০ সেকেন্ড পর পর
+    },
+  };
+}</code></pre>
+
+<div class="info-box">
+ℹ️ <strong>প্রিমিয়াম ইউজাররা:</strong> যারা সাবস্ক্রিপশন কিনবে, তাদের কোনো অ্যাড দেখানো হবে না। <code>PREMIUM_FEATURES.noAds = true</code> সেটিং এটি কন্ট্রোল করে।
+</div>
+</div>
+
+
+<!-- ===== সেকশন ২: প্রিমিয়াম ফিচার ও সাবস্ক্রিপশন ===== -->
+<div class="section page-break" id="sec2">
+<h2>02. প্রিমিয়াম ফিচার ও সাবস্ক্রিপশন সেটআপ</h2>
+
+<p>ArtLand অ্যাপে RevenueCat ব্যবহার করে ইন-অ্যাপ সাবস্ক্রিপশন সিস্টেম সেটআপ করা আছে। এই সেকশনে প্রিমিয়াম ফিচার নির্ধারণ, সাবস্ক্রিপশন কনফিগারেশন এবং ফিচার গেটিং সম্পর্কে জানবেন।</p>
+</div>
+
+
+<!-- ২.১ প্রিমিয়াম টুলস/টেম্পলেট -->
+<div class="section" id="sec2-1">
+<h2>2.1 কোন টুলস/টেম্পলেট প্রিমিয়াম হবে</h2>
+
+<p>নিচের টুলস ও ফিচারগুলো প্রিমিয়াম হিসেবে সেট করা উচিত:</p>
+
+<table>
+<tr><th>ফিচার/টুল</th><th>টাইপ</th><th>বিবরণ</th></tr>
+<tr><td>Landing Page Bio Maker</td><td>টুল</td><td>ল্যান্ডিং পেজ বায়ো তৈরি — সম্পূর্ণ প্রিমিয়াম</td></tr>
+<tr><td>CV Maker (টেম্পলেট ৬-১০)</td><td>টেম্পলেট</td><td>প্রথম ৫টি ফ্রি, বাকি ৫টি প্রিমিয়াম</td></tr>
+<tr><td>Advanced Text Effects</td><td>ফিচার</td><td>অ্যাডভান্সড টেক্সট ইফেক্ট (শ্যাডো, গ্লো, 3D ইত্যাদি)</td></tr>
+<tr><td>HD Export</td><td>ফিচার</td><td>হাই ডেফিনিশন পোস্টার এক্সপোর্ট</td></tr>
+<tr><td>Custom Branding</td><td>ফিচার</td><td>কাস্টম ওয়াটারমার্ক ও ব্র্যান্ডিং</td></tr>
+<tr><td>Premium Shapes/Stickers</td><td>ফিচার</td><td>প্রিমিয়াম শেপ ও স্টিকার</td></tr>
+<tr><td>All Fonts</td><td>ফিচার</td><td>সব ফন্ট আনলিমিটেড অ্যাক্সেস</td></tr>
+</table>
+
+<p><code>lib/subscription.tsx</code> ফাইলে ইতিমধ্যে প্রিমিয়াম ফিচারের লিস্ট আছে:</p>
+<pre><code>const PREMIUM_FEATURES = {
+  allTemplates: true,     // সব টেম্পলেট অ্যাক্সেস
+  allFonts: true,         // সব ফন্ট অ্যাক্সেস
+  noAds: true,            // অ্যাড ফ্রি
+  hdExport: true,         // HD এক্সপোর্ট
+  customBranding: true,   // কাস্টম ব্র্যান্ডিং
+  unlimitedProjects: true, // আনলিমিটেড প্রজেক্ট
+  premiumShapes: true,    // প্রিমিয়াম শেপ
+  premiumStickers: true,  // প্রিমিয়াম স্টিকার
+  advancedEffects: true,  // অ্যাডভান্সড ইফেক্ট
+  prioritySupport: true,  // প্রায়োরিটি সাপোর্ট
+};</code></pre>
+</div>
+
+
+<!-- ২.২ প্রিমিয়াম ট্যাগ সেট করা -->
+<div class="section" id="sec2-2">
+<h2>2.2 প্রিমিয়াম ট্যাগ সেট করা (tools-registry.ts)</h2>
+
+<div class="file-card">
+  <div class="file-card-header">
+    <span class="file-icon">📄</span>
+    <span class="file-name">lib/tools-registry.ts</span>
+    <span class="file-size">টুলস রেজিস্ট্রি</span>
+  </div>
+  <span class="tag tag-pink">প্রিমিয়াম কনফিগ</span>
+</div>
+
+<h3>ধাপ ১: ToolItem ইন্টারফেসে isPremium ফিল্ড যোগ করুন</h3>
+<p><code>lib/tools-registry.ts</code> ফাইলে <code>ToolItem</code> ইন্টারফেসে <code>isPremium</code> ফিল্ড যোগ করুন:</p>
+
+<pre><code>export interface ToolItem {
+  id: string;
+  name: {
+    en: string;
+    bn: string;
+    hi: string;
+  };
+  description: {
+    en: string;
+    bn: string;
+    hi: string;
+  };
+  icon: string;
+  iconType: 'ionicon' | 'material';
+  gradient: string[];
+  route: string;
+  isNew?: boolean;
+  isPremium?: boolean;  // ← এই লাইন যোগ করুন
+}</code></pre>
+
+<h3>ধাপ ২: প্রিমিয়াম টুলগুলোতে isPremium: true সেট করুন</h3>
+
+<pre><code>export const toolsList: ToolItem[] = [
+  {
+    id: 'qr-generator',
+    name: { en: 'QR Generator', bn: 'QR জেনারেটর', hi: 'QR जनरेटर' },
+    // ... বাকি ফিল্ড ...
+    route: '/qr-generator',
+    // isPremium নেই = ফ্রি টুল
+  },
+  // ... অন্যান্য ফ্রি টুল ...
+  {
+    id: 'landing-bio',
+    name: { en: 'Landing Page', bn: 'ল্যান্ডিং পেজ', hi: 'लैंडिंग पेज' },
+    // ... বাকি ফিল্ড ...
+    route: '/landing-bio',
+    isNew: true,
+    isPremium: true,  // ← প্রিমিয়াম টুল
+  },
+  {
+    id: 'cv-maker',
+    name: { en: 'CV / Resume', bn: 'সিভি / রিজিউম', hi: 'सीवी / रिज्यूमे' },
+    // ... বাকি ফিল্ড ...
+    route: '/cv-maker',
+    isNew: true,
+    // CV Maker নিজে ফ্রি, কিন্তু টেম্পলেট ৬-১০ প্রিমিয়াম
+    // টেম্পলেট লেভেলে isPremium চেক করুন
+  },
+];</code></pre>
+
+<div class="info-box">
+ℹ️ <strong>টিপস:</strong> CV Maker টুলটি নিজে ফ্রি রাখুন, কিন্তু এর টেম্পলেটগুলোর মধ্যে ৬-১০ নম্বর টেম্পলেটগুলো প্রিমিয়াম হিসেবে চিহ্নিত করুন। এতে ইউজার টুলটি ব্যবহার করতে পারবে কিন্তু প্রিমিয়াম টেম্পলেট সিলেক্ট করলে সাবস্ক্রিপশন চাইবে।
+</div>
+</div>
+
+
+<!-- ২.৩ RevenueCat সেটআপ -->
+<div class="section page-break" id="sec2-3">
+<h2>2.3 RevenueCat সাবস্ক্রিপশন সেটআপ</h2>
+
+<div class="file-card">
+  <div class="file-card-header">
+    <span class="file-icon">📄</span>
+    <span class="file-name">lib/subscription.tsx</span>
+    <span class="file-size">সাবস্ক্রিপশন সিস্টেম</span>
+  </div>
+  <span class="tag tag-red">API কী প্রয়োজন</span>
+  <span class="tag tag-green">RevenueCat</span>
+</div>
+
+<h3>RevenueCat API কী সেট করুন</h3>
+<p><code>lib/subscription.tsx</code> ফাইলে নিচের দুটি লাইনে আপনার RevenueCat API কী বসান:</p>
+
+<pre><code>// আগে (খালি):
+const REVENUECAT_ANDROID_KEY = '';
+const REVENUECAT_IOS_KEY = '';
+
+// পরে (আপনার রিয়াল কী বসান):
+const REVENUECAT_ANDROID_KEY = 'goog_YourAndroidKeyHere';
+const REVENUECAT_IOS_KEY = 'appl_YourIOSKeyHere';</code></pre>
+
+<h3>এন্টাইটেলমেন্ট আইডি:</h3>
+<pre><code>const PREMIUM_ENTITLEMENT_ID = 'premium';
+// RevenueCat ড্যাশবোর্ডে Entitlement তৈরি করার সময়
+// আইডি হিসেবে 'premium' দিতে হবে</code></pre>
+
+<div class="warning-box">
+⚠️ <strong>গুরুত্বপূর্ণ:</strong> RevenueCat ড্যাশবোর্ডে Entitlement ID অবশ্যই <code>premium</code> হতে হবে। অন্য কোনো নাম দিলে কোড কাজ করবে না।
+</div>
+</div>
+
+
+<!-- ২.৪ RevenueCat প্রজেক্ট তৈরি -->
+<div class="section" id="sec2-4">
+<h2>2.4 RevenueCat প্রজেক্ট তৈরি ও কনফিগারেশন</h2>
+
+<h3>ধাপ ১: RevenueCat অ্যাকাউন্ট ও প্রজেক্ট</h3>
+<ul class="edit-list">
+<li><span class="edit-num">1</span><div><a href="https://app.revenuecat.com" style="color:#22D3EE">https://app.revenuecat.com</a> এ যান এবং সাইন আপ করুন</div></li>
+<li><span class="edit-num">2</span><div><strong>Create New Project</strong> ক্লিক করুন, নাম দিন: <strong>ArtLand</strong></div></li>
+<li><span class="edit-num">3</span><div>প্রজেক্ট তৈরি হলে <strong>Apps</strong> সেকশনে যান</div></li>
+</ul>
+
+<h3>ধাপ ২: Google Play অ্যাপ যোগ করা</h3>
+<ul class="edit-list">
+<li><span class="edit-num">1</span><div><strong>+ New</strong> → <strong>Google Play Store</strong> সিলেক্ট করুন</div></li>
+<li><span class="edit-num">2</span><div>Package Name দিন: <code>com.artland.app</code></div></li>
+<li><span class="edit-num">3</span><div>Google Play Console থেকে <strong>Service Account JSON</strong> আপলোড করুন (Google Play Console → Setup → API access → Service Accounts → Create Service Account → Download JSON key)</div></li>
+<li><span class="edit-num">4</span><div>সেভ করুন — আপনি Android এর জন্য API Key পাবেন: <code>goog_XXXXXXXXXXXX</code></div></li>
+</ul>
+
+<h3>ধাপ ৩: Entitlement তৈরি</h3>
+<ul class="edit-list">
+<li><span class="edit-num">1</span><div>RevenueCat ড্যাশবোর্ডে <strong>Entitlements</strong> → <strong>+ New</strong></div></li>
+<li><span class="edit-num">2</span><div>Identifier দিন: <code>premium</code> (এই নামটি অবশ্যই 'premium' হতে হবে)</div></li>
+<li><span class="edit-num">3</span><div>Display Name: <code>ArtLand Premium</code></div></li>
+</ul>
+
+<h3>ধাপ ৪: Products যোগ করা</h3>
+<ul class="edit-list">
+<li><span class="edit-num">1</span><div><strong>Products</strong> → <strong>+ New</strong></div></li>
+<li><span class="edit-num">2</span><div>প্রতিটি সাবস্ক্রিপশন প্ল্যানের জন্য Product যোগ করুন (Google Play Console এ তৈরি করা Product ID ব্যবহার করুন)</div></li>
+<li><span class="edit-num">3</span><div>প্রতিটি Product কে <code>premium</code> Entitlement এর সাথে অ্যাসোসিয়েট করুন</div></li>
+</ul>
+
+<h3>ধাপ ৫: Offering তৈরি</h3>
+<ul class="edit-list">
+<li><span class="edit-num">1</span><div><strong>Offerings</strong> → <strong>+ New</strong></div></li>
+<li><span class="edit-num">2</span><div>Identifier: <code>default</code></div></li>
+<li><span class="edit-num">3</span><div>Offering এ ৩টি Package যোগ করুন: Weekly, Monthly, Yearly</div></li>
+<li><span class="edit-num">4</span><div>প্রতিটি Package এ সংশ্লিষ্ট Google Play Product অ্যাসাইন করুন</div></li>
+</ul>
+
+<div class="success-box">
+✅ <strong>সম্পূর্ণ!</strong> RevenueCat কনফিগারেশন হয়ে গেলে <code>lib/subscription.tsx</code> এ API কী বসান। অ্যাপে স্বয়ংক্রিয়ভাবে সাবস্ক্রিপশন কাজ করবে।
+</div>
+</div>
+
+
+<!-- ২.৫ useSubscription() হুক -->
+<div class="section" id="sec2-5">
+<h2>2.5 useSubscription() হুক দিয়ে ফিচার গেটিং</h2>
+
+<p>ArtLand অ্যাপে <code>useSubscription()</code> হুক ব্যবহার করে যেকোনো স্ক্রিনে প্রিমিয়াম স্ট্যাটাস চেক করা যায় এবং ফিচার গেট করা যায়।</p>
+
+<h3>কিভাবে কাজ করে:</h3>
+<pre><code>// useSubscription() হুক যা রিটার্ন করে:
+{
+  isPremium: boolean,          // ইউজার প্রিমিয়াম কিনা
+  currentPlan: SubscriptionPlan, // 'free' | 'weekly' | 'monthly' | 'yearly' | 'lifetime'
+  packages: PurchasesPackage[], // কেনার জন্য উপলব্ধ প্যাকেজ
+  isLoading: boolean,          // লোডিং স্টেট
+  purchasePackage: (pkg) => Promise&lt;boolean&gt;,  // প্যাকেজ কেনা
+  restorePurchases: () => Promise&lt;boolean&gt;,    // আগের কেনা রিস্টোর
+  checkSubscription: () => Promise&lt;void&gt;,      // স্ট্যাটাস রিচেক
+  isConfigured: boolean,       // RevenueCat কনফিগার হয়েছে কিনা
+}</code></pre>
+
+<h3>কোড উদাহরণ — প্রিমিয়াম ফিচার গেটিং:</h3>
+<pre><code>import { useSubscription } from '@/lib/subscription';
+import { useRouter } from 'expo-router';
+
+function MyToolScreen() {
+  const { isPremium } = useSubscription();
+  const router = useRouter();
+
+  const handlePremiumFeature = () => {
+    // প্রিমিয়াম চেক করুন
+    if (!isPremium) {
+      // প্রিমিয়াম না হলে পেওয়াল দেখান
+      router.push('/paywall');
+      return;
+    }
+
+    // প্রিমিয়াম হলে ফিচার অ্যাক্সেস দিন
+    doThePremiumThing();
+  };
+
+  return (
+    &lt;View&gt;
+      &lt;TouchableOpacity onPress={handlePremiumFeature}&gt;
+        &lt;Text&gt;HD Export&lt;/Text&gt;
+        {!isPremium &amp;&amp; &lt;Text&gt;👑 PRO&lt;/Text&gt;}
+      &lt;/TouchableOpacity&gt;
+    &lt;/View&gt;
+  );
+}</code></pre>
+
+<h3>টেম্পলেট লেভেলে প্রিমিয়াম চেক:</h3>
+<pre><code>// CV Maker এ টেম্পলেট সিলেকশনে:
+const handleSelectTemplate = (template, index) => {
+  // টেম্পলেট ৬-১০ (index 5-9) প্রিমিয়াম
+  if (index >= 5 && !isPremium) {
+    router.push('/paywall');
+    return;
+  }
+  // ফ্রি টেম্পলেট বা প্রিমিয়াম ইউজার
+  setSelectedTemplate(template);
+};</code></pre>
+
+<div class="info-box">
+ℹ️ <strong>পেওয়াল:</strong> <code>app/paywall.tsx</code> ফাইলে সাবস্ক্রিপশন পেওয়াল UI আছে। ইউজার প্রিমিয়াম না হলে এই স্ক্রিনে রিডিরেক্ট করুন। এখানে সব প্যাকেজ দেখানো হয় এবং ইউজার কিনতে পারে।
+</div>
+</div>
+
+
+<!-- ২.৬ সাবস্ক্রিপশন প্ল্যান -->
+<div class="section" id="sec2-6">
+<h2>2.6 সাবস্ক্রিপশন প্ল্যান ও প্রাইসিং</h2>
+
+<p>ArtLand অ্যাপের জন্য প্রস্তাবিত সাবস্ক্রিপশন প্ল্যান:</p>
+
+<table>
+<tr><th>প্ল্যান</th><th>দাম (USD)</th><th>Google Play Product ID</th><th>বিবরণ</th></tr>
+<tr><td>🗓️ Weekly</td><td><strong>$0.99</strong>/সপ্তাহ</td><td><code>artland_weekly</code></td><td>সাপ্তাহিক সাবস্ক্রিপশন</td></tr>
+<tr><td>📅 Monthly</td><td><strong>$2.99</strong>/মাস</td><td><code>artland_monthly</code></td><td>মাসিক সাবস্ক্রিপশন (সবচেয়ে জনপ্রিয়)</td></tr>
+<tr><td>📆 Yearly</td><td><strong>$19.99</strong>/বছর</td><td><code>artland_yearly</code></td><td>বার্ষিক সাবস্ক্রিপশন (সবচেয়ে সাশ্রয়ী)</td></tr>
+</table>
+
+<h3>প্রিমিয়াম সাবস্ক্রিপশনে কী কী পাবেন:</h3>
+<ul class="bullet-list">
+<li>✅ সব টেম্পলেট আনলিমিটেড অ্যাক্সেস</li>
+<li>✅ সব ফন্ট আনলিমিটেড অ্যাক্সেস</li>
+<li>✅ সম্পূর্ণ অ্যাড ফ্রি অভিজ্ঞতা</li>
+<li>✅ HD (হাই ডেফিনিশন) এক্সপোর্ট</li>
+<li>✅ কাস্টম ব্র্যান্ডিং ও ওয়াটারমার্ক</li>
+<li>✅ আনলিমিটেড প্রজেক্ট সেভ</li>
+<li>✅ প্রিমিয়াম শেপ ও স্টিকার</li>
+<li>✅ অ্যাডভান্সড টেক্সট ইফেক্ট</li>
+<li>✅ প্রায়োরিটি কাস্টমার সাপোর্ট</li>
+</ul>
+
+<div class="success-box">
+✅ <strong>রেভিনিউ মডেল:</strong> ফ্রি ইউজাররা অ্যাড দেখবে + সীমিত ফিচার পাবে। প্রিমিয়াম ইউজাররা অ্যাড ফ্রি + সব ফিচার পাবে। এটি হাইব্রিড মনেটাইজেশন মডেল।
+</div>
+</div>
+
+
+<!-- ===== সেকশন ৩: Google Play Console সেটআপ ===== -->
+<div class="section page-break" id="sec3">
+<h2>03. Google Play Console সেটআপ</h2>
+
+<p>Google Play Console এ সাবস্ক্রিপশন প্রোডাক্ট তৈরি, RevenueCat এর সাথে লিংক এবং টেস্টিং সেটআপ করার সম্পূর্ণ গাইড।</p>
+</div>
+
+
+<!-- ৩.১ সাবস্ক্রিপশন প্রোডাক্ট তৈরি -->
+<div class="section" id="sec3-1">
+<h2>3.1 সাবস্ক্রিপশন প্রোডাক্ট তৈরি</h2>
+
+<h3>ধাপ ১: Google Play Console এ যান</h3>
+<ul class="edit-list">
+<li><span class="edit-num">1</span><div><a href="https://play.google.com/console" style="color:#22D3EE">https://play.google.com/console</a> এ যান</div></li>
+<li><span class="edit-num">2</span><div>আপনার ArtLand অ্যাপ সিলেক্ট করুন (অ্যাপ আগে আপলোড করা থাকতে হবে, অন্তত Internal Testing ট্র্যাকে)</div></li>
+</ul>
+
+<h3>ধাপ ২: সাবস্ক্রিপশন তৈরি করুন</h3>
+<ul class="edit-list">
+<li><span class="edit-num">1</span><div><strong>Monetize → Products → Subscriptions</strong> এ যান</div></li>
+<li><span class="edit-num">2</span><div><strong>Create subscription</strong> ক্লিক করুন</div></li>
+<li><span class="edit-num">3</span><div>৩টি সাবস্ক্রিপশন তৈরি করুন:</div></li>
+</ul>
+
+<h4>সাবস্ক্রিপশন ১: Weekly</h4>
+<pre><code>Product ID: artland_weekly
+Name: ArtLand Weekly Premium
+Description: সাপ্তাহিক প্রিমিয়াম অ্যাক্সেস
+
+Base Plan:
+  - Billing period: 1 Week
+  - Price: $0.99
+  - Auto-renewing: Yes
+  - Grace period: 3 days</code></pre>
+
+<h4>সাবস্ক্রিপশন ২: Monthly</h4>
+<pre><code>Product ID: artland_monthly
+Name: ArtLand Monthly Premium
+Description: মাসিক প্রিমিয়াম অ্যাক্সেস
+
+Base Plan:
+  - Billing period: 1 Month
+  - Price: $2.99
+  - Auto-renewing: Yes
+  - Grace period: 7 days
+  - Free trial: 3 days (ঐচ্ছিক)</code></pre>
+
+<h4>সাবস্ক্রিপশন ৩: Yearly</h4>
+<pre><code>Product ID: artland_yearly
+Name: ArtLand Yearly Premium
+Description: বার্ষিক প্রিমিয়াম অ্যাক্সেস — সবচেয়ে সাশ্রয়ী
+
+Base Plan:
+  - Billing period: 1 Year
+  - Price: $19.99
+  - Auto-renewing: Yes
+  - Grace period: 14 days
+  - Free trial: 7 days (ঐচ্ছিক)</code></pre>
+
+<div class="warning-box">
+⚠️ <strong>গুরুত্বপূর্ণ:</strong> Product ID গুলো কেস-সেনসিটিভ এবং একবার তৈরি করার পর পরিবর্তন করা যায় না। সাবধানে Product ID দিন।
+</div>
+
+<h3>ধাপ ৩: প্রতিটি সাবস্ক্রিপশন Activate করুন</h3>
+<p>প্রতিটি সাবস্ক্রিপশনের স্ট্যাটাস <strong>Active</strong> করুন। সব দেশে Price সেট করুন (Auto-convert ব্যবহার করতে পারেন)।</p>
+</div>
+
+
+<!-- ৩.২ RevenueCat এর সাথে লিংক -->
+<div class="section" id="sec3-2">
+<h2>3.2 RevenueCat এর সাথে লিংক করা</h2>
+
+<h3>ধাপ ১: Service Account তৈরি</h3>
+<ul class="edit-list">
+<li><span class="edit-num">1</span><div>Google Play Console → <strong>Setup</strong> → <strong>API access</strong></div></li>
+<li><span class="edit-num">2</span><div><strong>Link to Google Cloud project</strong> (যদি আগে না করা থাকে)</div></li>
+<li><span class="edit-num">3</span><div><strong>Service Accounts</strong> → <strong>Create new service account</strong></div></li>
+<li><span class="edit-num">4</span><div>Google Cloud Console এ রিডিরেক্ট হবে → Service Account তৈরি করুন</div></li>
+<li><span class="edit-num">5</span><div>Key তৈরি করুন → JSON ফরম্যাটে ডাউনলোড করুন</div></li>
+<li><span class="edit-num">6</span><div>Google Play Console এ ফিরে এসে Service Account কে <strong>Admin</strong> পারমিশন দিন</div></li>
+</ul>
+
+<h3>ধাপ ২: RevenueCat এ Google Play কানেক্ট</h3>
+<ul class="edit-list">
+<li><span class="edit-num">1</span><div>RevenueCat ড্যাশবোর্ডে আপনার ArtLand প্রজেক্ট → <strong>Apps</strong> → আপনার Google Play অ্যাপ সিলেক্ট করুন</div></li>
+<li><span class="edit-num">2</span><div><strong>Google Play Store credentials</strong> সেকশনে Service Account JSON ফাইল আপলোড করুন</div></li>
+<li><span class="edit-num">3</span><div><strong>Validate</strong> ক্লিক করে ভেরিফাই করুন</div></li>
+</ul>
+
+<h3>ধাপ ৩: Products ম্যাপ করুন</h3>
+<ul class="edit-list">
+<li><span class="edit-num">1</span><div>RevenueCat → <strong>Products</strong> → <strong>+ New</strong></div></li>
+<li><span class="edit-num">2</span><div>Store: Google Play Store</div></li>
+<li><span class="edit-num">3</span><div>Product Identifier: <code>artland_weekly</code> / <code>artland_monthly</code> / <code>artland_yearly</code></div></li>
+<li><span class="edit-num">4</span><div>প্রতিটি Product এ <strong>premium</strong> Entitlement অ্যাটাচ করুন</div></li>
+</ul>
+
+<div class="success-box">
+✅ <strong>লিংক সম্পূর্ণ!</strong> RevenueCat এখন Google Play Console এর সাথে সংযুক্ত। সাবস্ক্রিপশন কেনা/ক্যান্সেল/রিনিউ সব কিছু RevenueCat অটোমেটিক্যালি হ্যান্ডেল করবে।
+</div>
+</div>
+
+
+<!-- ৩.৩ টেস্ট অ্যাকাউন্ট -->
+<div class="section" id="sec3-3">
+<h2>3.3 টেস্ট অ্যাকাউন্ট দিয়ে টেস্টিং</h2>
+
+<h3>Google Play Console এ টেস্ট সেটআপ:</h3>
+<ul class="edit-list">
+<li><span class="edit-num">1</span><div>Google Play Console → <strong>Setup</strong> → <strong>License testing</strong></div></li>
+<li><span class="edit-num">2</span><div>আপনার টেস্ট Gmail অ্যাকাউন্ট যোগ করুন (যেমন: <code>yourtest@gmail.com</code>)</div></li>
+<li><span class="edit-num">3</span><div>License response: <strong>RESPOND_NORMALLY</strong> সিলেক্ট করুন</div></li>
+</ul>
+
+<h3>Internal Testing Track সেটআপ:</h3>
+<ul class="edit-list">
+<li><span class="edit-num">1</span><div>Google Play Console → <strong>Testing</strong> → <strong>Internal testing</strong></div></li>
+<li><span class="edit-num">2</span><div><strong>Create new release</strong> → আপনার AAB ফাইল আপলোড করুন</div></li>
+<li><span class="edit-num">3</span><div><strong>Testers</strong> ট্যাবে একটি ইমেইল লিস্ট তৈরি করুন এবং টেস্টারদের ইমেইল যোগ করুন</div></li>
+<li><span class="edit-num">4</span><div>টেস্টারদের সাথে Internal Testing লিংক শেয়ার করুন</div></li>
+</ul>
+
+<h3>টেস্ট পারচেজ করা:</h3>
+<ul class="edit-list">
+<li><span class="edit-num">1</span><div>টেস্ট ডিভাইসে License testing এ যোগ করা Gmail দিয়ে সাইন ইন থাকুন</div></li>
+<li><span class="edit-num">2</span><div>Internal Testing লিংক থেকে অ্যাপ ইনস্টল করুন</div></li>
+<li><span class="edit-num">3</span><div>সাবস্ক্রিপশন কিনলে রিয়াল পেমেন্ট হবে না — টেস্ট মোডে কাজ করবে</div></li>
+<li><span class="edit-num">4</span><div>টেস্ট সাবস্ক্রিপশনের মেয়াদ দ্রুত শেষ হয় (১ সপ্তাহের বদলে ৫ মিনিটে রিনিউ হয়)</div></li>
+</ul>
+
+<div class="info-box">
+ℹ️ <strong>টেস্ট সাবস্ক্রিপশন টাইমলাইন:</strong><br>
+<ul class="bullet-list" style="margin-top:8px">
+<li>Weekly → ৫ মিনিটে রিনিউ</li>
+<li>Monthly → ৫ মিনিটে রিনিউ</li>
+<li>Yearly → ৩০ মিনিটে রিনিউ</li>
+<li>সর্বোচ্চ ৬ বার রিনিউ হবে, তারপর অটো ক্যান্সেল</li>
+</ul>
+</div>
+</div>
+
+
+<!-- ===== সেকশন ৪: অ্যাপ বিল্ড ও পাবলিশ ===== -->
+<div class="section page-break" id="sec4">
+<h2>04. অ্যাপ বিল্ড ও পাবলিশ</h2>
+
+<p>ArtLand অ্যাপ বিল্ড করা এবং Google Play Store এ পাবলিশ করার সম্পূর্ণ গাইড। Expo EAS (Expo Application Services) ব্যবহার করে বিল্ড করা হয়।</p>
+</div>
+
+
+<!-- ৪.১ EAS Build কমান্ড -->
+<div class="section" id="sec4-1">
+<h2>4.1 EAS Build কমান্ড</h2>
+
+<h3>প্রথমবার সেটআপ:</h3>
+<pre><code># EAS CLI ইনস্টল করুন (গ্লোবালি)
+npm install -g eas-cli
+
+# Expo অ্যাকাউন্টে লগইন করুন
+eas login
+
+# প্রজেক্ট কনফিগার করুন (প্রথমবার)
+eas build:configure</code></pre>
+
+<h3>ডেভেলপমেন্ট বিল্ড (APK - টেস্টিং এর জন্য):</h3>
+<pre><code># Android APK বিল্ড (ডেভেলপমেন্ট):
+eas build --platform android --profile development
+
+# অথবা প্রিভিউ বিল্ড (Internal Distribution):
+eas build --platform android --profile preview</code></pre>
+
+<h3>প্রোডাকশন বিল্ড (AAB - Play Store এর জন্য):</h3>
+<pre><code># Android AAB বিল্ড (প্রোডাকশন):
+eas build --platform android --profile production
+
+# iOS বিল্ড (App Store এর জন্য):
+eas build --platform ios --profile production</code></pre>
+
+<div class="file-card">
+  <div class="file-card-header">
+    <span class="file-icon">📄</span>
+    <span class="file-name">eas.json</span>
+    <span class="file-size">EAS Build কনফিগারেশন</span>
+  </div>
+  <span class="tag tag-green">বিল্ড প্রোফাইল</span>
+</div>
+
+<pre><code>{
+  "cli": {
+    "version": ">= 5.0.0"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      }
+    },
+    "preview": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      }
+    },
+    "production": {
+      "android": {
+        "buildType": "app-bundle"
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "android": {
+        "serviceAccountKeyPath": "./google-service-account.json",
+        "track": "internal"
+      }
+    }
+  }
+}</code></pre>
+
+<div class="warning-box">
+⚠️ <strong>সাবধান:</strong> <code>google-service-account.json</code> ফাইল গিটে পুশ করবেন না! <code>.gitignore</code> এ এটি যোগ করুন।
+</div>
+</div>
+
+
+<!-- ৪.২ app.json কনফিগারেশন -->
+<div class="section" id="sec4-2">
+<h2>4.2 app.json কনফিগারেশন</h2>
+
+<p>প্রোডাকশন বিল্ডের আগে <code>app.json</code> এর সব কনফিগারেশন সঠিক আছে কিনা নিশ্চিত করুন:</p>
+
+<pre><code>{
+  "expo": {
+    "name": "ArtLand",
+    "slug": "artland",
+    "version": "1.0.0",           // ← প্রতি রিলিজে আপডেট করুন
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "artland",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/images/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0F1729"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.artland.app"
+    },
+    "android": {
+      "package": "com.artland.app",     // ← প্যাকেজ নাম
+      "versionCode": 1,                 // ← প্রতি আপলোডে ১ বাড়ান
+      "adaptiveIcon": {
+        "backgroundColor": "#0F1729",
+        "foregroundImage": "./assets/images/icon.png"
+      },
+      "permissions": [
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE"
+      ]
+    },
+    "plugins": [
+      ["expo-router", { "origin": "https://replit.com/" }],
+      "expo-font",
+      "expo-web-browser",
+      ["expo-media-library", {
+        "photosPermission": "Allow ArtLand to save posters to your gallery.",
+        "savePhotosPermission": "Allow ArtLand to save posters to your gallery."
+      }],
+      ["react-native-google-mobile-ads", {
+        "androidAppId": "ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY",
+        "iosAppId": "ca-app-pub-XXXXXXXXXXXXXXXX~ZZZZZZZZZZ"
+      }]
+    ]
+  }
+}</code></pre>
+
+<h3>প্রতি রিলিজে যা আপডেট করবেন:</h3>
+<table>
+<tr><th>ফিল্ড</th><th>কখন আপডেট</th><th>উদাহরণ</th></tr>
+<tr><td><code>version</code></td><td>প্রতি নতুন রিলিজে</td><td>"1.0.0" → "1.1.0" → "2.0.0"</td></tr>
+<tr><td><code>android.versionCode</code></td><td>প্রতি Play Store আপলোডে</td><td>1 → 2 → 3 → 4</td></tr>
+</table>
+
+<div class="info-box">
+ℹ️ <strong>version vs versionCode:</strong> <code>version</code> হলো ইউজাররা দেখবে (1.0.0), আর <code>versionCode</code> হলো Play Store এর ইন্টারনাল নম্বর যেটি সবসময় আগের চেয়ে বেশি হতে হবে।
+</div>
+</div>
+
+
+<!-- ৪.৩ Google Play Store সাবমিশন -->
+<div class="section" id="sec4-3">
+<h2>4.3 Google Play Store সাবমিশন</h2>
+
+<h3>ধাপ ১: প্রোডাকশন AAB বিল্ড করুন</h3>
+<pre><code># প্রোডাকশন বিল্ড
+eas build --platform android --profile production
+
+# বিল্ড সম্পূর্ণ হলে AAB ফাইল ডাউনলোড করুন
+# অথবা EAS Submit ব্যবহার করুন:
+eas submit --platform android --profile production</code></pre>
+
+<h3>ধাপ ২: Google Play Console এ অ্যাপ তৈরি</h3>
+<ul class="edit-list">
+<li><span class="edit-num">1</span><div>Google Play Console → <strong>All apps</strong> → <strong>Create app</strong></div></li>
+<li><span class="edit-num">2</span><div>App name: <strong>ArtLand</strong></div></li>
+<li><span class="edit-num">3</span><div>Default language: <strong>Bengali - বাংলা</strong> (অথবা English)</div></li>
+<li><span class="edit-num">4</span><div>App or Game: <strong>App</strong></div></li>
+<li><span class="edit-num">5</span><div>Free or Paid: <strong>Free</strong></div></li>
+</ul>
+
+<h3>ধাপ ৩: Store Listing পূরণ করুন</h3>
+<ul class="edit-list">
+<li><span class="edit-num">1</span><div><strong>Main store listing</strong> → Short description, Full description, Screenshots (ন্যূনতম ২টি) যোগ করুন</div></li>
+<li><span class="edit-num">2</span><div><strong>App icon</strong>: 512x512 px PNG (আলফা ছাড়া)</div></li>
+<li><span class="edit-num">3</span><div><strong>Feature graphic</strong>: 1024x500 px PNG/JPEG</div></li>
+<li><span class="edit-num">4</span><div><strong>Screenshots</strong>: ফোনের জন্য ন্যূনতম ২টি (16:9 বা 9:16)</div></li>
+</ul>
+
+<h3>ধাপ ৪: Content Rating ও অন্যান্য</h3>
+<ul class="edit-list">
+<li><span class="edit-num">1</span><div><strong>Content rating</strong> → Questionnaire পূরণ করুন</div></li>
+<li><span class="edit-num">2</span><div><strong>Target audience</strong> → বয়সসীমা নির্ধারণ করুন</div></li>
+<li><span class="edit-num">3</span><div><strong>Privacy policy</strong> → আপনার প্রাইভেসি পলিসি URL দিন</div></li>
+<li><span class="edit-num">4</span><div><strong>Ads</strong> → "Yes, contains ads" সিলেক্ট করুন (AdMob ব্যবহার করছেন বলে)</div></li>
+<li><span class="edit-num">5</span><div><strong>Data safety</strong> → ডেটা কালেকশন ফর্ম পূরণ করুন</div></li>
+</ul>
+
+<h3>ধাপ ৫: AAB আপলোড ও রিলিজ</h3>
+<ul class="edit-list">
+<li><span class="edit-num">1</span><div><strong>Testing → Internal testing</strong> → <strong>Create new release</strong></div></li>
+<li><span class="edit-num">2</span><div>AAB ফাইল আপলোড করুন (অথবা <code>eas submit</code> ব্যবহার করুন)</div></li>
+<li><span class="edit-num">3</span><div>Release notes লিখুন</div></li>
+<li><span class="edit-num">4</span><div><strong>Review</strong> → <strong>Start rollout</strong></div></li>
+<li><span class="edit-num">5</span><div>Internal testing সফল হলে → <strong>Production</strong> ট্র্যাকে promote করুন</div></li>
+</ul>
+
+<div class="success-box">
+✅ <strong>অভিনন্দন!</strong> আপনার ArtLand অ্যাপ Google Play Store এ পাবলিশ হওয়ার জন্য রিভিউতে পাঠানো হয়েছে। Google সাধারণত ১-৩ দিনের মধ্যে রিভিউ সম্পূর্ণ করে। রিভিউ পাস হলে অ্যাপ লাইভ হবে!
+</div>
+
+<div class="warning-box">
+⚠️ <strong>চেকলিস্ট — পাবলিশের আগে নিশ্চিত করুন:</strong>
+<ul class="bullet-list" style="margin-top:8px">
+<li>☐ AdMob রিয়াল আইডি সেট করা হয়েছে (<code>lib/adsstore.ts</code>)</li>
+<li>☐ app.json এ AdMob App ID যোগ করা হয়েছে</li>
+<li>☐ RevenueCat API কী সেট করা হয়েছে (<code>lib/subscription.tsx</code>)</li>
+<li>☐ Google Play Console এ সাবস্ক্রিপশন প্রোডাক্ট তৈরি ও Activate করা হয়েছে</li>
+<li>☐ RevenueCat এ Products, Entitlements, Offerings কনফিগার করা হয়েছে</li>
+<li>☐ app.json এর version ও versionCode আপডেট করা হয়েছে</li>
+<li>☐ Privacy Policy URL সেট করা হয়েছে</li>
+<li>☐ Internal Testing এ অ্যাপ টেস্ট করা হয়েছে</li>
+<li>☐ টেস্ট পারচেজ সফলভাবে কাজ করছে</li>
+</ul>
+</div>
+</div>
+
+
+<!-- ফুটার -->
+<div class="section" style="text-align:center; padding:40px;">
+  <div class="cover-logo" style="margin:0 auto 16px auto; width:60px; height:60px; font-size:30px; border-radius:18px;">A</div>
+  <h3 style="color:#22D3EE; margin-bottom:8px;">ArtLand</h3>
+  <p style="color:#64748B; font-size:13px;">সম্পূর্ণ সেটআপ ও পাবলিশিং গাইড</p>
+  <p style="color:#475569; font-size:12px; margin-top:8px;">Package: com.artland.app</p>
+  <p style="color:#475569; font-size:11px; margin-top:4px;">এই ডকুমেন্টেশন ArtLand ডেভেলপমেন্ট টিমের জন্য তৈরি</p>
+</div>
+
+</div>
+
+</body>
+</html>

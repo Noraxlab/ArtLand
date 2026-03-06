@@ -1,0 +1,247 @@
+import React, { useState, useMemo, useCallback, useRef } from 'react';
+import {
+  StyleSheet, Text, View, Pressable, Platform, TextInput,
+  ScrollView, FlatList, Dimensions,
+} from 'react-native';
+import { Ionicons, Feather } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import * as Haptics from 'expo-haptics';
+import * as Clipboard from 'expo-clipboard';
+import { useTheme } from '@/lib/theme';
+import { useLanguage } from '@/lib/i18n';
+import { bioTemplates, bioCategories, BioTemplate } from '@/lib/tools-data';
+import { useInterstitialAd, InterstitialAdModal } from '@/lib/ad-components';
+
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
+
+export default function BioMakerScreen() {
+  const { colors, isDark } = useTheme();
+  const { t, language } = useLanguage();
+  const insets = useSafeAreaInsets();
+  const webTopInset = Platform.OS === 'web' ? 67 : 0;
+  const [name, setName] = useState('');
+  const [bio, setBio] = useState('');
+  const [links, setLinks] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [showToast, setShowToast] = useState(false);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const copyCount = useRef(0);
+  const adHook = useInterstitialAd('interstitial_save');
+
+  const filteredTemplates = useMemo(() => {
+    if (selectedCategory === 'all') return bioTemplates;
+    return bioTemplates.filter(t => t.category === selectedCategory);
+  }, [selectedCategory]);
+
+  const fillTemplate = useCallback((template: BioTemplate) => {
+    let result = template.template;
+    result = result.replace(/\{\{name\}\}/g, name || 'Your Name');
+    result = result.replace(/\{\{bio\}\}/g, bio || 'Your bio goes here');
+    result = result.replace(/\{\{links\}\}/g, links || 'link.com');
+    result = result.replace(/\{\{emoji\}\}/g, '');
+    return result;
+  }, [name, bio, links]);
+
+  const handleCopy = useCallback(async (text: string) => {
+    await Clipboard.setStringAsync(text);
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    setShowToast(true);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setShowToast(false), 1500);
+    copyCount.current += 1;
+    if (copyCount.current % 4 === 0) {
+      adHook.triggerAd();
+    }
+  }, [adHook]);
+
+  const categoryLabels: Record<string, Record<string, string>> = {
+    all: { en: 'All', bn: 'সব', hi: 'सभी' },
+    minimal: { en: 'Minimal', bn: 'মিনিমাল', hi: 'मिनिमल' },
+    aesthetic: { en: 'Aesthetic', bn: 'এসথেটিক', hi: 'सौंदर्य' },
+    professional: { en: 'Pro', bn: 'প্রো', hi: 'प्रो' },
+    gaming: { en: 'Gaming', bn: 'গেমিং', hi: 'गेमिंग' },
+    romantic: { en: 'Romantic', bn: 'রোমান্টিক', hi: 'रोमांटिक' },
+    motivational: { en: 'Motivation', bn: 'মোটিভেশন', hi: 'प्रेरणा' },
+    funny: { en: 'Funny', bn: 'মজার', hi: 'मज़ेदार' },
+    social: { en: 'Social', bn: 'সোশ্যাল', hi: 'सोशल' },
+    music: { en: 'Music', bn: 'মিউজিক', hi: 'संगीत' },
+    art: { en: 'Art', bn: 'আর্ট', hi: 'कला' },
+    tech: { en: 'Tech', bn: 'টেক', hi: 'टेक' },
+    fitness: { en: 'Fitness', bn: 'ফিটনেস', hi: 'फिटनेस' },
+    travel: { en: 'Travel', bn: 'ভ্রমণ', hi: 'यात्रा' },
+    food: { en: 'Food', bn: 'খাবার', hi: 'खाना' },
+  };
+
+  const title = language === 'en' ? 'Bio Maker' : language === 'bn' ? 'বায়ো মেকার' : 'बायो मेकर';
+
+  const renderItem = useCallback(({ item }: { item: BioTemplate }) => {
+    const filled = fillTemplate(item);
+    return (
+      <Pressable
+        onPress={() => handleCopy(filled)}
+        style={({ pressed }) => [
+          styles.templateCard,
+          { backgroundColor: colors.card, borderColor: colors.cardBorder, opacity: pressed ? 0.85 : 1 },
+        ]}
+      >
+        <View style={styles.templateHeader}>
+          <Text style={[styles.templateName, { color: colors.primary }]} numberOfLines={1}>
+            {item.name}
+          </Text>
+          <View style={[styles.catBadge, { backgroundColor: colors.primary + '15' }]}>
+            <Text style={[styles.catBadgeText, { color: colors.primary }]}>{item.category}</Text>
+          </View>
+        </View>
+        <Text style={[styles.templatePreview, { color: colors.text }]}>
+          {filled}
+        </Text>
+        <View style={styles.templateFooter}>
+          <Pressable
+            onPress={() => handleCopy(filled)}
+            style={[styles.copyButton, { backgroundColor: colors.primary }]}
+          >
+            <Ionicons name="copy-outline" size={14} color="#fff" />
+            <Text style={styles.copyButtonText}>
+              {language === 'en' ? 'Copy' : language === 'bn' ? 'কপি' : 'कॉपी'}
+            </Text>
+          </Pressable>
+        </View>
+      </Pressable>
+    );
+  }, [fillTemplate, handleCopy, colors, language]);
+
+  return (
+    <View style={[styles.container, { backgroundColor: colors.background, paddingTop: insets.top + webTopInset }]}>
+      <View style={styles.header}>
+        <Pressable onPress={() => router.back()} style={styles.backBtn}>
+          <Ionicons name="arrow-back" size={24} color={colors.text} />
+        </Pressable>
+        <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
+        <View style={{ width: 40 }} />
+      </View>
+
+      <View style={styles.formSection}>
+        <View style={[styles.inputWrap, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+          <Ionicons name="person-outline" size={16} color={colors.textTertiary} />
+          <TextInput
+            style={[styles.input, { color: colors.text }]}
+            placeholder={language === 'en' ? 'Your name' : language === 'bn' ? 'আপনার নাম' : 'आपका नाम'}
+            placeholderTextColor={colors.textTertiary}
+            value={name}
+            onChangeText={setName}
+          />
+        </View>
+        <View style={[styles.inputWrap, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+          <Feather name="file-text" size={16} color={colors.textTertiary} />
+          <TextInput
+            style={[styles.input, { color: colors.text }]}
+            placeholder={language === 'en' ? 'Your bio text' : language === 'bn' ? 'আপনার বায়ো' : 'आपका बायो'}
+            placeholderTextColor={colors.textTertiary}
+            value={bio}
+            onChangeText={setBio}
+            multiline
+            maxLength={200}
+          />
+        </View>
+        <View style={[styles.inputWrap, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+          <Ionicons name="link-outline" size={16} color={colors.textTertiary} />
+          <TextInput
+            style={[styles.input, { color: colors.text }]}
+            placeholder={language === 'en' ? 'Your link' : language === 'bn' ? 'আপনার লিংক' : 'आपका लिंक'}
+            placeholderTextColor={colors.textTertiary}
+            value={links}
+            onChangeText={setLinks}
+          />
+        </View>
+      </View>
+
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.catScroll}
+      >
+        {['all', ...bioCategories].map(cat => (
+          <Pressable
+            key={cat}
+            onPress={() => {
+              setSelectedCategory(cat);
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            }}
+            style={[
+              styles.catBtn,
+              { backgroundColor: selectedCategory === cat ? colors.primary : colors.card, borderColor: selectedCategory === cat ? colors.primary : colors.cardBorder },
+            ]}
+          >
+            <Text style={[styles.catBtnText, { color: selectedCategory === cat ? '#fff' : colors.text }]}>
+              {categoryLabels[cat]?.[language] || cat}
+            </Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+
+      <FlatList
+        data={filteredTemplates}
+        renderItem={renderItem}
+        keyExtractor={(item) => item.id}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 20 }}
+        initialNumToRender={10}
+        maxToRenderPerBatch={15}
+      />
+
+      {showToast && (
+        <View style={[styles.toast, { backgroundColor: '#10B981' }]}>
+          <Ionicons name="checkmark-circle" size={16} color="#fff" />
+          <Text style={styles.toastText}>{t('copied')}</Text>
+        </View>
+      )}
+
+      <InterstitialAdModal
+        visible={adHook.showAd}
+        onDismiss={adHook.dismissAd}
+        placement="interstitial_save"
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1 },
+  header: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingHorizontal: 16, paddingVertical: 10,
+  },
+  backBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  title: { fontSize: 20, fontFamily: 'Poppins_700Bold' },
+  formSection: { paddingHorizontal: 16, gap: 8, marginBottom: 10 },
+  inputWrap: {
+    flexDirection: 'row', alignItems: 'center',
+    borderWidth: 1, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, gap: 8,
+  },
+  input: { flex: 1, fontSize: 14, fontFamily: 'Inter_400Regular', maxHeight: 50 },
+  catScroll: { paddingHorizontal: 16, gap: 8, paddingBottom: 10 },
+  catBtn: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 20, borderWidth: 1 },
+  catBtnText: { fontSize: 12, fontFamily: 'Inter_600SemiBold' },
+  templateCard: {
+    borderWidth: 1, borderRadius: 14, padding: 14, marginBottom: 10,
+    marginHorizontal: 16,
+  },
+  templateHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
+  templateName: { fontSize: 13, fontFamily: 'Inter_600SemiBold', flex: 1 },
+  catBadge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8 },
+  catBadgeText: { fontSize: 9, fontFamily: 'Inter_600SemiBold', textTransform: 'uppercase' },
+  templatePreview: { fontSize: 14, lineHeight: 22, fontFamily: 'Inter_400Regular', marginBottom: 10 },
+  templateFooter: { flexDirection: 'row', justifyContent: 'flex-end' },
+  copyButton: {
+    flexDirection: 'row', alignItems: 'center', gap: 4,
+    paddingHorizontal: 14, paddingVertical: 7, borderRadius: 20,
+  },
+  copyButtonText: { color: '#fff', fontSize: 12, fontFamily: 'Inter_600SemiBold' },
+  toast: {
+    position: 'absolute', bottom: 100, alignSelf: 'center',
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    paddingHorizontal: 16, paddingVertical: 10, borderRadius: 24,
+  },
+  toastText: { color: '#fff', fontSize: 13, fontFamily: 'Inter_600SemiBold' },
+});

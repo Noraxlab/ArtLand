@@ -1,0 +1,672 @@
+import React, { useState, useCallback, useRef } from 'react';
+import {
+  StyleSheet, Text, View, Pressable, Platform, TextInput,
+  ScrollView, Dimensions, Modal,
+} from 'react-native';
+import { Ionicons, Feather, MaterialCommunityIcons } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import * as Haptics from 'expo-haptics';
+import * as Clipboard from 'expo-clipboard';
+import { WebView } from 'react-native-webview';
+import { useTheme } from '@/lib/theme';
+import { useLanguage } from '@/lib/i18n';
+import {
+  landingPageTemplates, landingPageCategories,
+  LandingPageTemplate, generateLandingPageHTML,
+} from '@/lib/tools-data';
+import { useInterstitialAd, InterstitialAdModal, BannerAd } from '@/lib/ad-components';
+
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
+
+const PRESET_COLORS = ['#3B82F6', '#EC4899', '#10B981', '#8B5CF6', '#F59E0B', '#EF4444', '#06B6D4', '#6366F1'];
+
+export default function LandingBioScreen() {
+  const { colors, isDark } = useTheme();
+  const { t, language } = useLanguage();
+  const insets = useSafeAreaInsets();
+  const webTopInset = Platform.OS === 'web' ? 67 : 0;
+
+  const [step, setStep] = useState<'form' | 'templates' | 'preview'>('form');
+  const [name, setName] = useState('');
+  const [title, setTitle] = useState('');
+  const [bio, setBio] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [location, setLocation] = useState('');
+  const [skillsText, setSkillsText] = useState('');
+  const [avatarUrl, setAvatarUrl] = useState('');
+  const [linksText, setLinksText] = useState('');
+  const [themeColor, setThemeColor] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedTemplate, setSelectedTemplate] = useState<LandingPageTemplate | null>(null);
+  const [generatedHTML, setGeneratedHTML] = useState('');
+  const [showToast, setShowToast] = useState(false);
+  const [showPreviewModal, setShowPreviewModal] = useState(false);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const adHook = useInterstitialAd('interstitial_share');
+
+  const parseLinks = useCallback(() => {
+    if (!linksText.trim()) return [];
+    return linksText.split('\n').filter(l => l.trim()).map(line => {
+      const parts = line.split('|').map(p => p.trim());
+      return { label: parts[0] || 'Link', url: parts[1] || parts[0] || '#' };
+    });
+  }, [linksText]);
+
+  const parseSkills = useCallback(() => {
+    if (!skillsText.trim()) return [];
+    return skillsText.split(',').map(s => s.trim()).filter(Boolean);
+  }, [skillsText]);
+
+  const handleSelectTemplate = useCallback((template: LandingPageTemplate) => {
+    setSelectedTemplate(template);
+    const html = generateLandingPageHTML(template, {
+      name: name || 'Your Name',
+      title: title || 'Creative Professional',
+      bio: bio || 'Welcome to my page! I create amazing things.',
+      links: parseLinks().length > 0 ? parseLinks() : [
+        { label: 'Portfolio', url: '#' },
+        { label: 'Instagram', url: '#' },
+        { label: 'Twitter', url: '#' },
+      ],
+      avatar: avatarUrl || undefined,
+      theme: themeColor || undefined,
+      email: email || undefined,
+      phone: phone || undefined,
+      location: location || undefined,
+      skills: parseSkills().length > 0 ? parseSkills() : undefined,
+    });
+    setGeneratedHTML(html);
+    setStep('preview');
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    adHook.triggerAd();
+  }, [name, title, bio, parseLinks, parseSkills, avatarUrl, themeColor, email, phone, location, adHook]);
+
+  const handleCopyHTML = useCallback(async () => {
+    await Clipboard.setStringAsync(generatedHTML);
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    setShowToast(true);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setShowToast(false), 1500);
+  }, [generatedHTML]);
+
+  const handleDownloadHTML = useCallback(async () => {
+    try {
+      if (Platform.OS === 'web') {
+        await Clipboard.setStringAsync(generatedHTML);
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        setShowToast(true);
+        if (toastTimer.current) clearTimeout(toastTimer.current);
+        toastTimer.current = setTimeout(() => setShowToast(false), 1500);
+        return;
+      }
+      await Clipboard.setStringAsync(generatedHTML);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      setShowToast(true);
+      if (toastTimer.current) clearTimeout(toastTimer.current);
+      toastTimer.current = setTimeout(() => setShowToast(false), 1500);
+    } catch (err) {
+      console.warn('Download failed:', err);
+    }
+  }, [generatedHTML]);
+
+  const categoryLabels: Record<string, Record<string, string>> = {
+    all: { en: 'All', bn: 'সব', hi: 'सभी' },
+    modern: { en: 'Modern', bn: 'মডার্ন', hi: 'मॉडर्न' },
+    gradient: { en: 'Gradient', bn: 'গ্রেডিয়েন্ট', hi: 'ग्रेडिएंट' },
+    glass: { en: 'Glass', bn: 'গ্লাস', hi: 'ग्लास' },
+    dark: { en: 'Dark', bn: 'ডার্ক', hi: 'डार्क' },
+    neon: { en: 'Neon', bn: 'নিয়ন', hi: 'नियॉन' },
+    minimal: { en: 'Minimal', bn: 'মিনিমাল', hi: 'मिनिमल' },
+    retro: { en: 'Retro', bn: 'রেট্রো', hi: 'रेट्रो' },
+    elegant: { en: 'Elegant', bn: 'এলিগ্যান্ট', hi: 'एलिगेंट' },
+    creative: { en: 'Creative', bn: 'ক্রিয়েটিভ', hi: 'क्रिएटिव' },
+    portfolio: { en: 'Portfolio', bn: 'পোর্টফোলিও', hi: 'पोर्टफोलियो' },
+  };
+
+  const pageTitle = language === 'en' ? 'Landing Page Bio' : language === 'bn' ? 'ল্যান্ডিং পেজ বায়ো' : 'लैंडिंग पेज बायो';
+  const filteredTemplates = selectedCategory === 'all'
+    ? landingPageTemplates
+    : landingPageTemplates.filter(t => t.category === selectedCategory);
+
+  const catColorMap: Record<string, string> = {
+    modern: '#3B82F6', gradient: '#EC4899', glass: '#06B6D4', dark: '#6B7280',
+    neon: '#10B981', minimal: '#F59E0B', retro: '#F97316', elegant: '#8B5CF6',
+    creative: '#EF4444', portfolio: '#14B8A6',
+  };
+
+  const optionalLabel = language === 'en' ? ' (optional)' : language === 'bn' ? ' (ঐচ্ছিক)' : ' (वैकल्पिक)';
+
+  const renderForm = () => (
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.formContent} showsVerticalScrollIndicator={false}>
+      <View style={[styles.formCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+        <Text style={[styles.formTitle, { color: colors.text }]}>
+          {language === 'en' ? 'Fill Your Details' : language === 'bn' ? 'আপনার তথ্য দিন' : 'अपनी जानकारी भरें'}
+        </Text>
+
+        <View style={styles.fieldGroup}>
+          <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>
+            <Ionicons name="person-outline" size={12} color={colors.textSecondary} />
+            {'  '}{language === 'en' ? 'Name' : language === 'bn' ? 'নাম' : 'नाम'}
+          </Text>
+          <View style={[styles.fieldInput, { backgroundColor: colors.inputBg, borderColor: colors.border }]}>
+            <Ionicons name="person-outline" size={16} color={colors.textTertiary} />
+            <TextInput
+              style={[styles.input, { color: colors.text }]}
+              placeholder="John Doe"
+              placeholderTextColor={colors.textTertiary}
+              value={name}
+              onChangeText={setName}
+            />
+          </View>
+        </View>
+
+        <View style={styles.fieldGroup}>
+          <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>
+            <Feather name="briefcase" size={12} color={colors.textSecondary} />
+            {'  '}{language === 'en' ? 'Title / Role' : language === 'bn' ? 'পদবি / ভূমিকা' : 'पद / भूमिका'}
+          </Text>
+          <View style={[styles.fieldInput, { backgroundColor: colors.inputBg, borderColor: colors.border }]}>
+            <Feather name="briefcase" size={16} color={colors.textTertiary} />
+            <TextInput
+              style={[styles.input, { color: colors.text }]}
+              placeholder="Creative Designer"
+              placeholderTextColor={colors.textTertiary}
+              value={title}
+              onChangeText={setTitle}
+            />
+          </View>
+        </View>
+
+        <View style={styles.fieldGroup}>
+          <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>
+            <MaterialCommunityIcons name="text-box-outline" size={12} color={colors.textSecondary} />
+            {'  '}{language === 'en' ? 'Bio' : language === 'bn' ? 'বায়ো' : 'बायो'}
+          </Text>
+          <View style={[styles.fieldInput, { backgroundColor: colors.inputBg, borderColor: colors.border, minHeight: 80 }]}>
+            <TextInput
+              style={[styles.input, { color: colors.text, textAlignVertical: 'top' }]}
+              placeholder={language === 'en' ? 'Tell about yourself...' : language === 'bn' ? 'নিজের সম্পর্কে বলুন...' : 'अपने बारे में बताएं...'}
+              placeholderTextColor={colors.textTertiary}
+              value={bio}
+              onChangeText={setBio}
+              multiline
+              maxLength={500}
+            />
+          </View>
+        </View>
+
+        <View style={styles.fieldGroup}>
+          <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>
+            <Ionicons name="mail-outline" size={12} color={colors.textSecondary} />
+            {'  '}{language === 'en' ? 'Email' : language === 'bn' ? 'ইমেইল' : 'ईमेल'}{optionalLabel}
+          </Text>
+          <View style={[styles.fieldInput, { backgroundColor: colors.inputBg, borderColor: colors.border }]}>
+            <Ionicons name="mail-outline" size={16} color={colors.textTertiary} />
+            <TextInput
+              style={[styles.input, { color: colors.text }]}
+              placeholder="you@example.com"
+              placeholderTextColor={colors.textTertiary}
+              value={email}
+              onChangeText={setEmail}
+              keyboardType="email-address"
+              autoCapitalize="none"
+            />
+          </View>
+        </View>
+
+        <View style={styles.fieldGroup}>
+          <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>
+            <Ionicons name="call-outline" size={12} color={colors.textSecondary} />
+            {'  '}{language === 'en' ? 'Phone' : language === 'bn' ? 'ফোন' : 'फ़ोन'}{optionalLabel}
+          </Text>
+          <View style={[styles.fieldInput, { backgroundColor: colors.inputBg, borderColor: colors.border }]}>
+            <Ionicons name="call-outline" size={16} color={colors.textTertiary} />
+            <TextInput
+              style={[styles.input, { color: colors.text }]}
+              placeholder="+1 (555) 123-4567"
+              placeholderTextColor={colors.textTertiary}
+              value={phone}
+              onChangeText={setPhone}
+              keyboardType="phone-pad"
+            />
+          </View>
+        </View>
+
+        <View style={styles.fieldGroup}>
+          <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>
+            <Ionicons name="location-outline" size={12} color={colors.textSecondary} />
+            {'  '}{language === 'en' ? 'Location / City' : language === 'bn' ? 'অবস্থান / শহর' : 'स्थान / शहर'}{optionalLabel}
+          </Text>
+          <View style={[styles.fieldInput, { backgroundColor: colors.inputBg, borderColor: colors.border }]}>
+            <Ionicons name="location-outline" size={16} color={colors.textTertiary} />
+            <TextInput
+              style={[styles.input, { color: colors.text }]}
+              placeholder="New York, USA"
+              placeholderTextColor={colors.textTertiary}
+              value={location}
+              onChangeText={setLocation}
+            />
+          </View>
+        </View>
+
+        <View style={styles.fieldGroup}>
+          <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>
+            <Ionicons name="pricetags-outline" size={12} color={colors.textSecondary} />
+            {'  '}{language === 'en' ? 'Skills / Tags' : language === 'bn' ? 'দক্ষতা / ট্যাগ' : 'कौशल / टैग'}{optionalLabel}
+          </Text>
+          <View style={[styles.fieldInput, { backgroundColor: colors.inputBg, borderColor: colors.border }]}>
+            <Ionicons name="pricetags-outline" size={16} color={colors.textTertiary} />
+            <TextInput
+              style={[styles.input, { color: colors.text }]}
+              placeholder={language === 'en' ? 'Design, React, Node.js' : language === 'bn' ? 'ডিজাইন, রিয়েক্ট, নোড.জেএস' : 'डिज़ाइन, रिएक्ट, नोड.जेएस'}
+              placeholderTextColor={colors.textTertiary}
+              value={skillsText}
+              onChangeText={setSkillsText}
+            />
+          </View>
+        </View>
+
+        <View style={styles.fieldGroup}>
+          <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>
+            <Ionicons name="image-outline" size={12} color={colors.textSecondary} />
+            {'  '}{language === 'en' ? 'Avatar URL' : language === 'bn' ? 'অবতার URL' : 'अवतार URL'}{optionalLabel}
+          </Text>
+          <View style={[styles.fieldInput, { backgroundColor: colors.inputBg, borderColor: colors.border }]}>
+            <Ionicons name="image-outline" size={16} color={colors.textTertiary} />
+            <TextInput
+              style={[styles.input, { color: colors.text }]}
+              placeholder="https://example.com/avatar.jpg"
+              placeholderTextColor={colors.textTertiary}
+              value={avatarUrl}
+              onChangeText={setAvatarUrl}
+              autoCapitalize="none"
+            />
+          </View>
+        </View>
+
+        <View style={styles.fieldGroup}>
+          <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>
+            <Ionicons name="link-outline" size={12} color={colors.textSecondary} />
+            {'  '}{language === 'en' ? 'Links (one per line: Label | URL)' : language === 'bn' ? 'লিংক (প্রতি লাইনে: লেবেল | URL)' : 'लिंक (प्रति पंक्ति: लेबल | URL)'}
+          </Text>
+          <View style={[styles.fieldInput, { backgroundColor: colors.inputBg, borderColor: colors.border, minHeight: 100 }]}>
+            <TextInput
+              style={[styles.input, { color: colors.text, textAlignVertical: 'top' }]}
+              placeholder={"Portfolio | https://...\nInstagram | https://...\nTwitter | https://..."}
+              placeholderTextColor={colors.textTertiary}
+              value={linksText}
+              onChangeText={setLinksText}
+              multiline
+            />
+          </View>
+        </View>
+
+        <View style={styles.fieldGroup}>
+          <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>
+            <Ionicons name="color-palette-outline" size={12} color={colors.textSecondary} />
+            {'  '}{language === 'en' ? 'Theme Color' : language === 'bn' ? 'থিম রঙ' : 'थीम रंग'}{optionalLabel}
+          </Text>
+          <View style={styles.colorRow}>
+            {PRESET_COLORS.map(c => (
+              <Pressable
+                key={c}
+                onPress={() => {
+                  setThemeColor(themeColor === c ? '' : c);
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                }}
+                style={[
+                  styles.colorSwatch,
+                  { backgroundColor: c, borderColor: themeColor === c ? colors.text : 'transparent' },
+                ]}
+              >
+                {themeColor === c && <Ionicons name="checkmark" size={14} color="#fff" />}
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      </View>
+
+      <Pressable
+        onPress={() => {
+          setStep('templates');
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        }}
+        style={[styles.nextBtn, { backgroundColor: colors.primary }]}
+      >
+        <Text style={styles.nextBtnText}>
+          {language === 'en' ? 'Choose Design' : language === 'bn' ? 'ডিজাইন বেছে নিন' : 'डिज़ाइन चुनें'}
+        </Text>
+        <Ionicons name="arrow-forward" size={18} color="#fff" />
+      </Pressable>
+
+      <BannerAd placement="banner_create" style={{ marginHorizontal: 16, marginTop: 12 }} />
+    </ScrollView>
+  );
+
+  const renderTemplates = () => (
+    <View style={{ flex: 1 }}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.catScroll}
+      >
+        {['all', ...landingPageCategories].map(cat => (
+          <Pressable
+            key={cat}
+            onPress={() => {
+              setSelectedCategory(cat);
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            }}
+            style={[
+              styles.catBtn,
+              { backgroundColor: selectedCategory === cat ? colors.primary : colors.card, borderColor: selectedCategory === cat ? colors.primary : colors.cardBorder },
+            ]}
+          >
+            <Text style={[styles.catBtnText, { color: selectedCategory === cat ? '#fff' : colors.text }]}>
+              {categoryLabels[cat]?.[language] || cat}
+            </Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+
+      <ScrollView contentContainerStyle={styles.templatesGrid}>
+        {filteredTemplates.map(template => {
+          const catColor = catColorMap[template.category] || colors.primary;
+          const gradientLight = catColor + '25';
+          const gradientMedium = catColor + '45';
+
+          return (
+            <Pressable
+              key={template.id}
+              onPress={() => handleSelectTemplate(template)}
+              style={({ pressed }) => [
+                styles.templateCard,
+                { backgroundColor: colors.card, borderColor: colors.cardBorder, opacity: pressed ? 0.85 : 1 },
+              ]}
+            >
+              <View style={[styles.templatePreviewBox, { backgroundColor: gradientLight, borderColor: gradientMedium }]}>
+                <View style={[styles.templateGradientOverlay, { backgroundColor: catColor + '12' }]} />
+                <View style={[styles.templateIconCircle, { backgroundColor: catColor + '30' }]}>
+                  <MaterialCommunityIcons name="web" size={22} color={catColor} />
+                </View>
+                <Text style={[styles.templateStyleLabel, { color: catColor }]}>{template.style}</Text>
+                <View style={[styles.templateCatDot, { backgroundColor: catColor }]} />
+              </View>
+              <Text style={[styles.templateName, { color: colors.text }]} numberOfLines={1}>
+                {template.name}
+              </Text>
+              <Text style={[styles.templateDesc, { color: colors.textTertiary }]} numberOfLines={2}>
+                {template.preview}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+    </View>
+  );
+
+  const renderPreview = () => (
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.previewContent}>
+      <View style={[styles.previewCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+        <View style={styles.previewHeader}>
+          <MaterialCommunityIcons name="check-circle" size={24} color="#10B981" />
+          <Text style={[styles.previewTitle, { color: colors.text }]}>
+            {language === 'en' ? 'Page Generated!' : language === 'bn' ? 'পেজ তৈরি হয়েছে!' : 'पेज बन गया!'}
+          </Text>
+        </View>
+        <Text style={[styles.previewSubtitle, { color: colors.textSecondary }]}>
+          {selectedTemplate?.name} - {selectedTemplate?.style}
+        </Text>
+
+        <View style={[styles.htmlPreviewBox, { backgroundColor: colors.inputBg, borderColor: colors.border }]}>
+          <Text style={[styles.htmlPreviewText, { color: colors.textTertiary }]} numberOfLines={8}>
+            {generatedHTML.substring(0, 500)}...
+          </Text>
+        </View>
+      </View>
+
+      <View style={styles.actionRow}>
+        <Pressable onPress={handleCopyHTML} style={[styles.actionBtn, { backgroundColor: colors.primary }]}>
+          <Ionicons name="copy-outline" size={18} color="#fff" />
+          <Text style={styles.actionBtnText}>
+            {language === 'en' ? 'Copy HTML' : language === 'bn' ? 'HTML কপি' : 'HTML कॉपी'}
+          </Text>
+        </Pressable>
+        <Pressable onPress={handleDownloadHTML} style={[styles.actionBtn, { backgroundColor: '#10B981' }]}>
+          <Ionicons name="download-outline" size={18} color="#fff" />
+          <Text style={styles.actionBtnText}>
+            {language === 'en' ? 'Download' : language === 'bn' ? 'ডাউনলোড' : 'डाउनलोड'}
+          </Text>
+        </Pressable>
+      </View>
+
+      <Pressable
+        onPress={() => {
+          setShowPreviewModal(true);
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        }}
+        style={[styles.previewBtn, { backgroundColor: '#8B5CF6' }]}
+      >
+        <Ionicons name="eye-outline" size={18} color="#fff" />
+        <Text style={styles.actionBtnText}>
+          {language === 'en' ? 'Preview' : language === 'bn' ? 'প্রিভিউ' : 'प्रीव्यू'}
+        </Text>
+      </Pressable>
+
+      <Pressable
+        onPress={() => {
+          setStep('templates');
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        }}
+        style={[styles.changeDesignBtn, { borderColor: colors.border }]}
+      >
+        <Ionicons name="refresh-outline" size={16} color={colors.text} />
+        <Text style={[styles.changeDesignText, { color: colors.text }]}>
+          {language === 'en' ? 'Try Another Design' : language === 'bn' ? 'অন্য ডিজাইন ব্যবহার করুন' : 'दूसरा डिज़ाइन आज़माएं'}
+        </Text>
+      </Pressable>
+    </ScrollView>
+  );
+
+  return (
+    <View style={[styles.container, { backgroundColor: colors.background, paddingTop: insets.top + webTopInset }]}>
+      <View style={styles.header}>
+        <Pressable
+          onPress={() => {
+            if (step === 'preview') setStep('templates');
+            else if (step === 'templates') setStep('form');
+            else router.back();
+          }}
+          style={styles.backBtn}
+        >
+          <Ionicons name="arrow-back" size={24} color={colors.text} />
+        </Pressable>
+        <Text style={[styles.pageTitle, { color: colors.text }]}>{pageTitle}</Text>
+        <View style={{ width: 40 }} />
+      </View>
+
+      <View style={styles.stepsRow}>
+        {['form', 'templates', 'preview'].map((s, i) => (
+          <View key={s} style={styles.stepItem}>
+            <View style={[
+              styles.stepDot,
+              { backgroundColor: step === s ? colors.primary : (i < ['form', 'templates', 'preview'].indexOf(step) ? '#10B981' : colors.border) },
+            ]}>
+              {i < ['form', 'templates', 'preview'].indexOf(step) ? (
+                <Ionicons name="checkmark" size={12} color="#fff" />
+              ) : (
+                <Text style={styles.stepNum}>{i + 1}</Text>
+              )}
+            </View>
+            <Text style={[styles.stepLabel, { color: step === s ? colors.primary : colors.textTertiary }]}>
+              {s === 'form' ? (language === 'en' ? 'Details' : language === 'bn' ? 'তথ্য' : 'जानकारी')
+                : s === 'templates' ? (language === 'en' ? 'Design' : language === 'bn' ? 'ডিজাইন' : 'डिज़ाइन')
+                : (language === 'en' ? 'Done' : language === 'bn' ? 'সম্পন্ন' : 'पूर्ण')}
+            </Text>
+          </View>
+        ))}
+      </View>
+
+      {step === 'form' && renderForm()}
+      {step === 'templates' && renderTemplates()}
+      {step === 'preview' && renderPreview()}
+
+      {showToast && (
+        <View style={[styles.toast, { backgroundColor: '#10B981' }]}>
+          <Ionicons name="checkmark-circle" size={16} color="#fff" />
+          <Text style={styles.toastText}>{t('copied')}</Text>
+        </View>
+      )}
+
+      <Modal
+        visible={showPreviewModal}
+        animationType="slide"
+        presentationStyle="fullScreen"
+        onRequestClose={() => setShowPreviewModal(false)}
+      >
+        <View style={[styles.modalContainer, { backgroundColor: colors.background, paddingTop: insets.top }]}>
+          <View style={[styles.modalHeader, { borderBottomColor: colors.border }]}>
+            <Text style={[styles.modalTitle, { color: colors.text }]}>
+              {language === 'en' ? 'Preview' : language === 'bn' ? 'প্রিভিউ' : 'प्रीव्यू'}
+            </Text>
+            <Pressable
+              onPress={() => setShowPreviewModal(false)}
+              style={[styles.modalCloseBtn, { backgroundColor: colors.card }]}
+            >
+              <Ionicons name="close" size={22} color={colors.text} />
+            </Pressable>
+          </View>
+          {Platform.OS === 'web' ? (
+            <View style={{ flex: 1, padding: 16 }}>
+              <ScrollView style={{ flex: 1 }}>
+                <Text style={{ color: colors.textTertiary, fontSize: 12, fontFamily: 'Inter_400Regular' }}>
+                  {generatedHTML}
+                </Text>
+              </ScrollView>
+            </View>
+          ) : (
+            <WebView
+              source={{ html: generatedHTML }}
+              style={{ flex: 1 }}
+              originWhitelist={['*']}
+            />
+          )}
+        </View>
+      </Modal>
+
+      <InterstitialAdModal
+        visible={adHook.showAd}
+        onDismiss={adHook.dismissAd}
+        placement="interstitial_share"
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1 },
+  header: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingHorizontal: 16, paddingVertical: 10,
+  },
+  backBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  pageTitle: { fontSize: 20, fontFamily: 'Poppins_700Bold' },
+  stepsRow: { flexDirection: 'row', justifyContent: 'center', gap: 30, paddingVertical: 10, paddingBottom: 14 },
+  stepItem: { alignItems: 'center', gap: 4 },
+  stepDot: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  stepNum: { color: '#fff', fontSize: 11, fontFamily: 'Inter_600SemiBold' },
+  stepLabel: { fontSize: 10, fontFamily: 'Inter_600SemiBold' },
+  formContent: { paddingHorizontal: 16, paddingBottom: 40 },
+  formCard: { borderWidth: 1, borderRadius: 16, padding: 16, marginBottom: 16 },
+  formTitle: { fontSize: 16, fontFamily: 'Poppins_700Bold', marginBottom: 14 },
+  fieldGroup: { marginBottom: 14 },
+  fieldLabel: { fontSize: 12, fontFamily: 'Inter_600SemiBold', marginBottom: 6 },
+  fieldInput: {
+    flexDirection: 'row', alignItems: 'flex-start', borderWidth: 1, borderRadius: 12,
+    paddingHorizontal: 12, paddingVertical: 10, gap: 8,
+  },
+  input: { flex: 1, fontSize: 14, fontFamily: 'Inter_400Regular' },
+  colorRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 4 },
+  colorSwatch: {
+    width: 36, height: 36, borderRadius: 18, borderWidth: 2.5,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  nextBtn: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+    paddingVertical: 14, borderRadius: 14, marginHorizontal: 0,
+  },
+  nextBtnText: { color: '#fff', fontSize: 15, fontFamily: 'Inter_600SemiBold' },
+  catScroll: { paddingHorizontal: 16, gap: 8, paddingBottom: 14 },
+  catBtn: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 20, borderWidth: 1 },
+  catBtnText: { fontSize: 12, fontFamily: 'Inter_600SemiBold' },
+  templatesGrid: {
+    flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 12,
+    gap: 10, paddingBottom: 40,
+  },
+  templateCard: {
+    borderWidth: 1, borderRadius: 14, padding: 12,
+    width: (SCREEN_WIDTH - 34) / 2,
+  },
+  templatePreviewBox: {
+    height: 90, borderRadius: 10, borderWidth: 1,
+    alignItems: 'center', justifyContent: 'center', marginBottom: 8, gap: 4,
+    overflow: 'hidden',
+  },
+  templateGradientOverlay: {
+    position: 'absolute' as const, top: 0, left: 0, right: 0, bottom: 0,
+    borderRadius: 10,
+  },
+  templateIconCircle: {
+    width: 40, height: 40, borderRadius: 20,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  templateStyleLabel: { fontSize: 10, fontFamily: 'Inter_600SemiBold', textTransform: 'uppercase' },
+  templateCatDot: {
+    position: 'absolute' as const, top: 8, right: 8,
+    width: 6, height: 6, borderRadius: 3,
+  },
+  templateName: { fontSize: 13, fontFamily: 'Inter_600SemiBold', marginBottom: 2 },
+  templateDesc: { fontSize: 10, fontFamily: 'Inter_400Regular', lineHeight: 14 },
+  previewContent: { paddingHorizontal: 16, paddingBottom: 40 },
+  previewCard: { borderWidth: 1, borderRadius: 16, padding: 16, marginBottom: 16 },
+  previewHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 },
+  previewTitle: { fontSize: 18, fontFamily: 'Poppins_700Bold' },
+  previewSubtitle: { fontSize: 12, fontFamily: 'Inter_400Regular', marginBottom: 14 },
+  htmlPreviewBox: {
+    borderWidth: 1, borderRadius: 10, padding: 12, maxHeight: 200,
+  },
+  htmlPreviewText: { fontSize: 10, fontFamily: 'Inter_400Regular', lineHeight: 14 },
+  actionRow: { flexDirection: 'row', gap: 10, marginBottom: 14 },
+  actionBtn: {
+    flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+    gap: 6, paddingVertical: 14, borderRadius: 14,
+  },
+  actionBtnText: { color: '#fff', fontSize: 14, fontFamily: 'Inter_600SemiBold' },
+  previewBtn: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+    gap: 6, paddingVertical: 14, borderRadius: 14, marginBottom: 14,
+  },
+  changeDesignBtn: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
+    paddingVertical: 12, borderRadius: 12, borderWidth: 1,
+  },
+  changeDesignText: { fontSize: 13, fontFamily: 'Inter_600SemiBold' },
+  toast: {
+    position: 'absolute', bottom: 100, alignSelf: 'center',
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    paddingHorizontal: 16, paddingVertical: 10, borderRadius: 24,
+  },
+  toastText: { color: '#fff', fontSize: 13, fontFamily: 'Inter_600SemiBold' },
+  modalContainer: { flex: 1 },
+  modalHeader: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1,
+  },
+  modalTitle: { fontSize: 18, fontFamily: 'Poppins_700Bold' },
+  modalCloseBtn: {
+    width: 36, height: 36, borderRadius: 18,
+    alignItems: 'center', justifyContent: 'center',
+  },
+});

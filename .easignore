@@ -1,0 +1,9 @@
+server/
+server_dist/
+dist/
+scripts/
+drizzle.config.ts
+documentation.html
+attached_assets/
+.expo/
+*.log
